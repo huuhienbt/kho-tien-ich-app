@@ -26,7 +26,8 @@ const chant = (() => {
       index:limit(Math.floor(+o.index||0),0,total(b)-1),fraction:limit(+o.fraction||0,0,.999),done:!!o.done};
   }
   const pref=read('prefs');
-  let size=limit(+pref.size||23,17,36), speed=limit(+pref.speed||4,1,10), paged=!!pref.paged;
+  const minFont=15, maxFont=30, scrollMultiplier=1.5;
+  let size=limit(Math.round(+pref.size||23),minFont,maxFont), speed=limit(+pref.speed||4,1,10), paged=!!pref.paged;
   const savePrefs=()=>write("prefs",{size,speed,paged});
   const sizestr=()=>size+' px';
   const meta=b=>b.sections.length>1?b.sections.length+' hội · '+total(b)+' câu':(b.type==='Thần chú'?total(b)+' câu · Hán Việt':b.id==='tam-kinh'?'Hán Việt':'Diễn nghĩa tiếng Việt');
@@ -90,7 +91,7 @@ const chant = (() => {
     if(!paged){
       const end=view.scrollHeight-view.clientHeight;
       // Fractional accumulator prevents slow speeds from stalling on integer scrollTop.
-      const pps=lineHeight*speed/16;
+      const pps=lineHeight*speed*scrollMultiplier/16;
       if(phase<end){
         phase=Math.min(end,phase+pps*dt/1000);view.scrollTop=phase;position();
       }else{
@@ -219,12 +220,12 @@ const chant = (() => {
   }
   function settings(){
     const intro=paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
-    sheet('Cài đặt tụng kinh','<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>'+intro+' Đọc hết bài, chọn Xong 1 biến hoặc bấm dấu + bên cạnh số biến. Thời gian và vị trí đọc được lưu riêng cho từng bài trên máy.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary'));
+    sheet('Cài đặt tụng kinh','<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize" aria-live="polite">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>Cỡ chữ từ '+minFont+' đến '+maxFont+' px. '+intro+' Đọc hết bài, chọn <b>Xong 1 biến</b> hoặc dấu <b>+</b>, rồi bấm <b>Hoàn thành</b>.</p><p>Số biến, thời gian và vị trí đọc được lưu riêng cho từng bài trên thiết bị này. Xem lại số biến trong danh sách Kinh Phật. Dữ liệu này không tự đồng bộ giữa các thiết bị.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary'));
     const adjust=n=>{
-      size=limit(size+n,17,36);$k("Size").textContent=sizestr();$k('Down').disabled=size<=17;$k('Up').disabled=size>=36;
+      size=limit(size+n,minFont,maxFont);$k("Size").textContent=sizestr();$k('Down').disabled=size<=minFont;$k('Up').disabled=size>=maxFont;
       if(n){fit();savePrefs();}
     };
-    adjust(0);$k('Down').onclick=()=>adjust(-2);$k('Up').onclick=()=>adjust(2);
+    adjust(0);$k('Down').onclick=()=>adjust(-1);$k('Up').onclick=()=>adjust(1);
     $k('Home').onclick=()=>{closeSheet();state.done=false;locate(0);playLabel();};
     $k('Clear').onclick=()=>{
       sheet("Đặt lại buổi tụng?",'<p>Đưa thời gian, số biến và vị trí đọc của <b>'+esc(book.title)+'</b> về ban đầu. Các bài khác được giữ nguyên.</p>'+button('Reset','Đặt lại','Đặt lại','krPrimary')+button('No','Hủy','Hủy','krSecondary'));
