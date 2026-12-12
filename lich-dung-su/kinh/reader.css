@@ -1,0 +1,136 @@
+/* The calendar and the reader share the bundled artwork and typeface. */
+.scripture,.chanting{--kr-bg:url(data:image/webp;base64,__ART__);--kr-ink:#153e39;--kr-leaf:#11645b;--kr-stroke:#e6ddca;--kr-muted:#786b5b;--kr-gold:#8e5a1e;--kr-sheet:#fffaf0}
+body.scripture .shell,body.scripture{background:#f7f1e5}
+body.scripture .tools,body.scripture .monthPanel,body.scripture #calendar{display:none!important}
+body.scripture main{display:block;max-width:810px;padding:0 0 16px}
+body.scripture #content{padding:0}
+body.scripture #head{background:linear-gradient(110deg,#12493e,#0e5c53)}
+body.scripture nav button[aria-current=page]{color:#106156}
+@media(min-width:960px){body.scripture #head nav button{transition:none}body.scripture #head nav button[aria-current=page]{background:#fff8ef}}
+.krLib{color:var(--kr-ink);padding:16px 15px 10px}
+.krCover{position:relative;isolation:isolate;overflow:hidden;background:#103f38;border-radius:20px;color:#fff9e9;min-height:150px;display:flex;align-items:center;padding:21px 18px;box-shadow:0 5px 17px #41331617}
+.krCover:before,.krCover:after{content:"";position:absolute;inset:0;z-index:-1}
+.krCover:before{background:var(--kr-bg) no-repeat right -15px top 28%;background-size:56% auto}
+.krCover:after{background:linear-gradient(90deg,#084540 0%,#0c4c43 50%,#0c4c4300 72%)}
+.krCover h1{font:600 clamp(29px,8vw,40px)/1.25 Georgia,"Times New Roman",serif;letter-spacing:-.7px;margin:6px 0}
+.krCover p{color:#f8edd1;font-size:13px;max-width:52vw}
+.krEyebrow{font-weight:700;font-size:10px;letter-spacing:2.2px;display:flex;align-items:center;gap:8px;color:#ffdc93}
+.krTitle{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
+.krTitle h2{font-size:18px;font-weight:bold}
+.krTitle span{color:var(--kr-muted);font-size:14px}
+.krBooks{background:#fffef9;border:1px solid var(--kr-stroke);border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #4f341409;padding:0 14px}
+.krCard{display:flex;align-items:center;text-align:left;gap:14px;min-height:78px;width:100%;padding:10px 0}
+.krCard+.krCard{border-top:1px solid #efe8da}
+.krCard i{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:#f7ebd4;color:#a56321}
+.krCard:nth-child(2n) i{background:#e6f2eb;color:#17685a}
+.krCard:nth-child(3n) i{background:#fae8de;color:#a64629}
+.krCard i svg{width:27px;height:27px;stroke-width:1.5}
+.krCard span{flex:1}
+.krCard small{display:block;margin-top:3px;color:#766750;font-size:13px}
+.krCard strong{font-size:17px}
+.krCard>svg{color:#907b5d;width:17px}
+@media(min-width:700px){
+ .krLib{padding:25px 20px 12px}.krCover{min-height:199px;padding:28px 38px;border-radius:24px}
+ .krCover h1{font-size:48px}.krCover p{font-size:16px}.krEyebrow{font-size:12px}
+ .krCover:before{background-position:right 29%;background-size:47% auto}
+ .krCover:after{background:linear-gradient(90deg,#073c37 7%,#15574d 52%,#17554800 75%)}
+ .krBooks{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;padding:0 20px}
+ .krCard:nth-child(2){border:none}.krCard{min-height:96px}.krCard strong{font-size:19px}
+ .krCard:hover{color:#a74f1d}.krCard:hover>svg{transform:translateX(2px)}
+}
+body.chanting{overflow:hidden;overscroll-behavior:none}
+body.chanting .shell{visibility:hidden}
+body.chanting #notice{z-index:1008;pointer-events:none}
+#krRoot{position:fixed;z-index:1000;inset:0;isolation:isolate;display:flex;justify-content:center;background:#0c332f;overflow:hidden;color:var(--kr-ink);font-size:16px;line-height:1.4;text-align:left;overscroll-behavior:none}
+#krRoot:before{content:"";position:absolute;inset:-40px;background:var(--kr-bg) center 43% / cover;filter:blur(32px);opacity:.24;z-index:-1}
+.krRead{display:grid;grid-template-rows:48% 52%;height:100%;width:min(100%,850px);box-shadow:0 0 48px #031b1954;background:var(--kr-sheet);overflow:hidden}
+.krArt{container-type:size;position:relative;overflow:hidden;isolation:isolate;background:#164c43;color:white}
+.krArt:before{content:"";position:absolute;inset:-16px;z-index:-1;background:var(--kr-bg) center 56% / cover;filter:blur(16px);opacity:.77}
+.krPortrait{position:absolute;inset:0;margin:auto;width:auto;height:auto;aspect-ratio:1;max-width:100%;max-height:100%;background:var(--kr-bg) no-repeat center center / contain;mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+@supports (width:1cqh){
+ .krPortrait{width:min(100%,100cqh);height:min(100%,100cqw)}
+}
+.krTop{position:absolute;inset:0 0 auto 0;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 26px;display:flex;align-items:center;gap:7px;text-shadow:0 1px 4px #000b;background:linear-gradient(#082c27de,transparent)}
+.krTop button{border-radius:50%;height:42px;flex:0 0 42px;display:grid;place-items:center;background:#0c302d82;border:1px solid #fffeeb61;color:#fff}
+.krTop h2{flex:1;font-weight:700;text-align:center;font-size:18px;color:#fffdf5}
+.krPaper{display:grid;grid-template-rows:auto 3px minmax(0,1fr) auto auto;min-height:0;position:relative;background:var(--kr-sheet);border-radius:19px 19px 0 0;margin-top:-15px;box-shadow:0 -5px 25px #48251129;overflow:hidden}
+.krModes,.krBar,.krBottom,.krFont,.krSheetHead,.krGoto{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.krModes{padding:8px 14px;background:#fffdf7}
+.krSegment{display:flex;border:1px solid #dfd5c0;background:#f5f1e7;padding:3px;border-radius:11px}
+.krSegment button,#krGo,.krBar button,#krPlay,.krCard,#krCount strong,.krJump{display:flex;align-items:center;justify-content:center}
+.krSegment button{height:34px;gap:5px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;color:#514f45;white-space:nowrap}
+.krSegment button svg{width:16px}
+.krSegment [aria-pressed=true],#krPlay,#krRoot .krPrimary{background:var(--kr-leaf);color:#fff}
+#krGo{min-height:40px;color:#855021;font-size:14px;font-weight:700;gap:5px;max-width:48%;line-height:1.25}
+#krGo b{font-size:17px;transform:translateY(-2px)}
+.krTrack{background:#eee3cf}
+#krFill{height:3px;background:#bd8b3d;border-radius:0 3px 3px 0}
+#krView{min-height:0;margin:10px 0 4px;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#d2bd97 transparent;position:relative;touch-action:pan-y pinch-zoom}
+#krView.isPages{touch-action:pan-y;overflow:hidden}
+#krText{position:relative;width:100%;max-width:730px;margin:auto;padding:0 18px 0 12px;color:#392a1f;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif}
+.krLine{display:grid;grid-template-columns:1.38em 1fr;column-gap:.38em;align-items:start;line-height:inherit}
+.krLine em{color:#967446;font-family:RV,Arial,sans-serif;line-height:inherit;text-align:right;font-size:clamp(11px,.54em,16px);font-style:normal;font-variant-numeric:tabular-nums}
+.krLine.krFirst{color:#0c5a50;font-weight:bold}
+.krBar{justify-content:center;height:46px;border-top:1px solid #ecdfca;color:#64503d;padding:0 14px;font-size:14px;gap:7px}
+.krBar label{font-weight:bold;padding-right:5px}
+.krBar button{min-height:42px;min-width:38px;gap:5px;color:var(--kr-leaf);font-weight:bold}
+.krBar svg{width:18px;height:18px}
+#krRate{height:40px;cursor:pointer;flex:1;max-width:340px;accent-color:#106359;background:transparent;border:none;margin:0;padding:0}
+#krRate::-webkit-slider-runnable-track{background:linear-gradient(to right,#14645b var(--rate),#dbd4c2 var(--rate));border-radius:5px;height:5px}
+#krRate::-webkit-slider-thumb{margin-top:-5.5px}
+#krLevel{font-size:13px;font-weight:700;width:40px;text-align:right}
+#krSteps{justify-content:space-between}
+#krPrev,#krNext{min-width:78px}
+#krNum{font-size:14px;font-weight:700}
+.krBottom{border-top:1px solid var(--kr-stroke);background:#fffefa;padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr minmax(115px,1.2fr) 1fr}
+.krClock,#krCount{text-align:center}
+.krClock span,#krCount span{display:block;color:#716251;font-size:12px}
+.krClock strong,#krCount strong{display:flex;align-items:center;justify-content:center;font-size:19px;min-height:28px;line-height:1.25;color:#17483e;letter-spacing:.1px;font-variant-numeric:tabular-nums;gap:7px}
+#krCount svg{background:#e2f0e7;color:var(--kr-leaf);padding:3px;border-radius:50%;width:24px;height:24px}
+#krPlay{border-radius:30px;font-size:16px;font-weight:700;gap:7px;min-height:48px;box-shadow:0 3px 9px #08433e21}
+#krPlay svg{height:20px;width:20px}
+#krMask{position:absolute;inset:0;background:#0b1c1a87;display:flex;justify-content:center;align-items:flex-end;padding-top:12px}
+#krSheet{width:min(100%,520px);border-radius:24px 24px 0 0;padding:12px 22px calc(20px + env(safe-area-inset-bottom,0px));background:#fffaf1;color:var(--kr-ink);max-height:94%;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -5px 34px #25140920}
+.krSheetHead{border-bottom:1px solid var(--kr-stroke);padding:3px 0 10px}
+.krSheetHead h3{font-size:21px}
+#krDismiss{font-size:26px;line-height:40px;width:40px;background:#f0ebdf;border-radius:50%}
+#krSheet p{font-size:15px;line-height:1.58;padding:14px 0;color:#4e4538}
+#krSheet details{font-size:14px;padding-bottom:12px}
+#krSheet summary{cursor:pointer;font-weight:bold}
+#krSheet a{color:#90470f;text-decoration:underline}
+#krSheet .krPrimary,#krSheet .krSecondary{border-radius:13px;font-size:16px;font-weight:bold;min-height:46px;margin-top:9px;width:100%}
+#krSheet .krSecondary{border:1px solid #d6cfb9}
+#krClear{color:#a94023}
+.krFont{display:grid;grid-template-columns:1fr 48px auto 48px;gap:10px;padding:14px 0 0;text-align:center}
+.krFont b{text-align:left}.krFont button{background:#e7f0e6;font-size:18px;font-weight:bold;line-height:44px;border-radius:9px}
+.krJump{width:100%;height:49px;gap:10px;border-bottom:1px solid #e9dfce;font-weight:bold;justify-content:flex-start}
+.krJump small{margin-left:auto;font-weight:400}.krJump svg{width:15px}
+.krGoto{padding:13px 0 5px}
+#krWhich{width:100px;height:44px;font-size:17px;color:var(--kr-ink);border:1px solid #c3b698;background:#fff}
+@media(max-width:365px){
+ .krModes{padding:6px 10px}.krSegment button{font-size:12px;padding:0 8px}
+ .krSegment button svg{display:none}.krBar{gap:2px;padding:0 9px}
+ #krGo{font-size:13px}.krTop h2{font-size:16px}
+ .krBottom{padding-inline:6px;gap:3px}.krClock strong{font-size:16px}.krClock span{font-size:11px}
+ #krText{padding:0 10px 0 5px}.krLib{padding:12px 10px}.krCover p{font-size:12px}
+}
+@media(max-height:680px){
+ .krRead{grid-template-rows:45% 55%}.krModes{padding-block:4px}
+ .krBar{height:40px}.krBottom{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}#krView{margin:6px 0}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .krRead{grid-template-rows:100%;grid-template-columns:40% 60%;width:min(100%,1100px)}
+ .krPaper{margin:0;border-radius:0}.krTop h2{font-size:14px}.krTop{padding-inline:5px}
+ .krTop button{height:36px;flex-basis:36px}.krModes{padding-inline:9px}
+}
+@media(min-width:700px){
+ .krPaper{border-radius:0}.krTop{padding:12px 18px 30px}.krTop h2{font-size:21px}
+ .krModes,.krBar,.krBottom{padding-inline:clamp(32px,8vw,88px)}
+ .krSegment button{padding-inline:18px;font-size:15px}.krSegment button svg{width:18px}
+ #krGo{font-size:16px}.krClock span,#krCount span{font-size:14px}.krBar{gap:14px}
+ .krClock strong,#krCount strong{font-size:22px}.krModes{padding-block:10px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .krModes,.krBar,.krBottom{padding-inline:10px}.krSegment button{font-size:13px;padding-inline:8px}
+}
+@media (prefers-reduced-motion:reduce){#krRoot *{scroll-behavior:auto}}

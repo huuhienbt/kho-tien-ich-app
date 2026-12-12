@@ -1,0 +1,353 @@
+const chant = (() => {
+  "use strict";
+  const books=/*BOOKS*/;
+  const $k=id=>document.getElementById("kr"+id);
+  const findBook=id=>books.find(b=>b.id===id);
+  const fmt=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,"0")).join(":");
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const svg=path=>'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+path+'</svg>';
+  const left=svg('<path d="m14.5 5-7 7 7 7"/>'),right=svg('<path d="m9.5 5 7 7-7 7"/>'),
+    play=svg('<path fill="currentColor" stroke="none" d="M6 3.5a1 1 0 0 1 1.55-.85l12 8.5a1 1 0 0 1 0 1.7l-12 8.5A1 1 0 0 1 6 20.5Z"/>'),
+    pauseIcon=svg('<path stroke-width="5" d="M8 5v14M16 5v14"/>'),
+    scrollIcon=svg('<path d="M4 5h8M4 10h8M4 15h5M18 5v14m-4-4 4 4 4-4"/>'),
+    pagesIcon=svg('<path d="M12 6C10 4 5 4 2 4.7v14C5 18 9 18 12 20c3-2 7-2 10-1.3v-14C19 4 14 4 12 6Zm0 0v14"/>'),
+    lotus=svg('<path d="M12 19C5 12 11 5 12 3c1 2 7 9 0 16Zm0 0C5 19 2 14 2 8q5 1 7 5m3 6c7 0 10-5 10-11q-5 1-7 5M3 18q9 7 18 0"/>'),
+    beads=svg('<circle cx="12" cy="11" r="8" stroke-width="3.3" stroke-dasharray="0.25 4.775"/><path d="M12 19v3m-2 0 2-3 2 3"/>'),
+    minus=svg('<path d="M5 12h14"/>'),plus=svg('<path d="M5 12h14M12 5v14"/>'),
+    gear=svg('<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/>');
+  const key="lds.ke.v1", cache={};
+  function read(k){try{return JSON.parse(localStorage.getItem(key+k))||cache[k]||{};}catch(_){return cache[k]||{}}}
+  function write(k,obj){cache[k]=obj;try{localStorage.setItem(key+k,JSON.stringify(obj))}catch(_){}}
+  const limit=(v,l,h)=>Math.max(l,Math.min(h,v));
+  const total=b=>b.sections.reduce((n,g)=>n+g.lines.length,0);
+  function load(b){
+    let o=read(b.id);
+    return {time:Math.max(0,Number(o.time)||0),count:Math.max(0,Math.floor(+o.count||0)),
+      index:limit(Math.floor(+o.index||0),0,total(b)-1),fraction:limit(+o.fraction||0,0,.999),done:!!o.done};
+  }
+  const pref=read('prefs');
+  let size=limit(+pref.size||23,17,36), speed=limit(+pref.speed||4,1,10), paged=!!pref.paged;
+  const savePrefs=()=>write("prefs",{size,speed,paged});
+  const sizestr=()=>size+' px';
+  const meta=b=>b.sections.length>1?b.sections.length+' hội · '+total(b)+' câu':(b.type==='Thần chú'?total(b)+' câu · Hán Việt':b.id==='tam-kinh'?'Hán Việt':'Diễn nghĩa tiếng Việt');
+  function library(){
+    const cards=books.map((b,n)=>{
+      const o=load(b),seen=o.index>0||o.time>0||o.count>0;
+      const desc=seen?(o.index?'Đọc tiếp từ '+(b.type==='Thần chú'?'câu ':'dòng ')+(o.index+1):fmt(o.time/1000))+' · '+o.count+' biến':meta(b);
+      return '<button data-chant="'+b.id+'" class="krCard"><i>'+[lotus,beads,pagesIcon,lotus,pagesIcon,beads][n%6]+'</i><span><strong>'+esc(b.title)+'</strong><small>'+desc+'</small></span>'+right+'</button>';
+    });
+    return '<div class="krLib"><div class="krCover"><div><div class="krEyebrow">'+lotus+' TỦ KINH</div><h1>Kinh Phật</h1><p>Chọn bài để bắt đầu tụng</p></div></div><div class="krTitle"><h2>Kinh và chú</h2><span>'+books.length+' bài</span></div><div class="krBooks">'+cards.join('')+'</div></div>';
+  }
+  let book=null,state,rows,starts,lines,view,textEl,pagesList=[],cursor=0,lineHeight=0;
+  let startTime=null,anim=0,lastFrame=0,phase=0,tail=0,savedAt=0,fitId=0,lock=null;
+  let backEl=null,sheetFrom=null,swipe=null;
+  const elapsed=()=>state.time+(startTime===null?0:performance.now()-startTime);
+  const button=(id,txt,label,cls='')=>'<button type="button" id="kr'+id+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+txt+'</button>';
+  function markup(){
+    return '<section class="krRead" aria-label="Tụng kinh"><div class="krArt"><div class="krPortrait" role="img" aria-label="Đức Phật Thích Ca ngồi trên đài sen"></div>'+
+      '<div class="krTop">'+button('Back',left,'Về danh sách kinh')+'<h2>'+esc(book.title)+'</h2>'+button('Gear',gear,'Cài đặt tụng kinh')+'</div></div>'+
+      '<div class="krPaper"><div class="krModes">'+button("Go",'<span></span><b>⌄</b>',"Chọn vị trí đọc")+
+      '<div class="krSegment">'+button('Auto',scrollIcon+'Tự cuộn','Tự cuộn')+button('Page',pagesIcon+'Lật trang','Lật trang')+'</div></div>'+
+      '<div class="krTrack"><div id="krFill"></div></div>'+
+      '<div id="krView" tabindex="0" aria-label="Nội dung bài tụng"><div id="krText"></div></div>'+
+      '<div class="krBar" id="krSpeed"><label for="krRate">Tốc độ</label>'+button('Slow',minus,'Cuộn chậm hơn')+'<input id="krRate" aria-label="Tốc độ cuộn" type="range" min="1" max="10" step="1" value="'+speed+'">'+button('Fast',plus,'Cuộn nhanh hơn')+'<output id="krLevel" for="krRate"></output></div>'+
+      '<div class="krBar" id="krSteps">'+button('Prev',left+'Trước','Trang trước')+'<span id="krNum"></span>'+button('Next','Tiếp'+right,'Trang sau')+'</div>'+
+      '<div class="krBottom"><div class="krClock"><span>Thời gian tụng</span><strong id="krTimer"></strong></div>'+
+      button('Play','', 'Bắt đầu')+button('Count','<span>Số biến</span><strong><b id="krTotal"></b>'+plus+'</strong>','Ghi nhận thêm một biến')+'</div></div></section>'+
+      '<div id="krMask" hidden><div id="krSheet" role="dialog" aria-modal="true" aria-labelledby="krCaption"><div class="krSheetHead"><h3 id="krCaption"></h3>'+button('Dismiss','×','Đóng bảng')+'</div><div id="krOptions"></div></div></div>';
+  }
+  function drawTime(){
+    const val=fmt(elapsed()/1000);
+    if($k("Timer").textContent!==val)$k("Timer").textContent=val;
+    if($k("Total").textContent!==String(state.count))$k("Total").textContent=state.count;
+  }
+  function save(){
+    if(!book)return;
+    write(book.id,{...state,time:elapsed()});
+  }
+  function awake(flag){
+    if(typeof CalendarData.chanting==="function")CalendarData.chanting(flag);
+    else if(!flag){if(lock){lock.release().catch(()=>{});lock=null}}
+    else if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(startTime===null)l.release().catch(()=>{});else lock=l}).catch(()=>{});
+  }
+  function playLabel(){
+    const running=startTime!==null;
+    const done=state.done&&!paged;
+    const label=running?'Tạm dừng':done?'Xong 1 biến':state.time>0?'Tiếp tục':'Bắt đầu';
+    $k("Play").innerHTML=(running?pauseIcon:done?'':play)+'<span>'+label+'</span>';
+    $k('Play').setAttribute('aria-label',label);$k('Play').title=label;
+  }
+  function stop(){
+    if(!book)return;
+    if(startTime!==null){
+      state.time=elapsed();startTime=null;cancelAnimationFrame(anim);awake(false);
+    }
+    drawTime();playLabel();save();
+  }
+  function tick(t){
+    if(!book||startTime===null)return;
+    const dt=Math.max(0,Math.min(150,t-lastFrame));lastFrame=t;
+    if(!paged){
+      const end=view.scrollHeight-view.clientHeight;
+      // Fractional accumulator prevents slow speeds from stalling on integer scrollTop.
+      const pps=lineHeight*speed/16;
+      if(phase<end){
+        phase=Math.min(end,phase+pps*dt/1000);view.scrollTop=phase;position();
+      }else{
+        tail+=dt;
+        if(tail>=1000*Math.min(view.clientHeight,textEl.offsetHeight)/pps) {
+          state.done=true;stop();return;
+        }
+      }
+    }
+    if(t-savedAt>3000){save();savedAt=t;}
+    drawTime();anim=requestAnimationFrame(tick);
+  }
+  function toggle(){
+    if(startTime!==null){stop();return;}
+    if(!paged && state.done){confirmCount();return;}
+    phase=view.scrollTop;startTime=lastFrame=performance.now();awake(true);
+    playLabel();anim=requestAnimationFrame(tick);
+  }
+  const firstAt=top=>{
+    let lo=0,hi=rows.length;
+    while(lo+1<hi){let mid=(lo+hi)>>1;if(rows[mid].top<=top+.3)lo=mid;else hi=mid;}
+    return lo;
+  };
+  function position(){
+    if(!rows || !rows.length)return;
+    const y=paged?pagesList[cursor]:view.scrollTop;
+    state.index=firstAt(y);
+    const item=rows[state.index];
+    state.fraction=limit((y-item.top)/item.h,0,.999);
+    const g=book.sections[item.group];
+    const label=book.sections.length>1?g.title:(book.type==='Thần chú'?'Câu ':'Dòng ')+(state.index+1)+'/'+rows.length;
+    const title=$k('Go').firstElementChild;
+    if(title.textContent!==label) title.textContent=label;
+    $k('Fill').style.width=(100*Math.min(1,(y+view.clientHeight)/Math.max(1,textEl.offsetHeight)))+'%';
+  }
+  function pageAt(y){
+    let i=0;
+    while(i+1<pagesList.length && pagesList[i+1]<=y+.2)i++;
+    return i;
+  }
+  function turn(i){
+    if(i<0||i>=pagesList.length)return;
+    cursor=i;
+    const top=pagesList[i], bottom=pagesList[i+1]||textEl.offsetHeight;
+    view.scrollTop=0;
+    textEl.style.transform='translateY(-'+top+'px)';
+    textEl.style.clipPath='inset('+top+'px 0 '+Math.max(0,textEl.offsetHeight-bottom)+'px 0)';
+    $k("Prev").disabled=i===0;
+    const last=i===pagesList.length-1;
+    $k("Next").innerHTML=last?'Xong 1 biến':'Tiếp'+right;
+    $k("Next").setAttribute('aria-label',last?'Xong 1 biến':'Trang sau');
+    $k('Next').title=$k("Next").getAttribute('aria-label');
+    $k("Num").textContent='Trang '+(i+1)+' / '+pagesList.length;
+    position();save();
+  }
+  function locate(i,portion=0){
+    const r=rows[limit(i,0,rows.length-1)];
+    const y=r.top+portion*r.h;
+    tail=0;
+    if(paged)turn(pageAt(y));
+    else{view.scrollTop=y;phase=view.scrollTop;position();save();}
+  }
+  function fit(){
+    if(!book)return;
+    const idx=state.index,portion=state.fraction;
+    $k("Auto").setAttribute("aria-pressed",String(!paged));
+    $k("Page").setAttribute("aria-pressed",String(paged));
+    $k("Steps").hidden=!paged;$k("Speed").hidden=paged;
+    view.classList.toggle("isPages",paged);
+    textEl.style.transform="none";textEl.style.clipPath="none";
+    textEl.style.fontSize=size+"px";
+    lineHeight=Math.round(size*1.57);
+    textEl.style.lineHeight=lineHeight+'px';
+    const height=view.clientHeight;
+    if(!height)return;
+    rows=Array.from(textEl.children,(el,i)=>({top:el.offsetTop,h:el.offsetHeight,group:lines[i].group}));
+    // Keep a verse on one page whenever possible. Split exceptionally long verses at line boundaries.
+    pagesList=[0];
+    const fitH=Math.max(lineHeight,Math.floor((height-1)/lineHeight)*lineHeight);
+    let top=0;
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i];
+      if((starts.includes(i)||r.top+r.h-top>fitH)&&r.top>top){top=r.top;pagesList.push(top);}
+      while(r.top+r.h-top>fitH){top+=fitH;pagesList.push(top);}
+    }
+    locate(idx,portion);
+    phase=view.scrollTop;playLabel();drawTime();
+  }
+  function speedUI(){
+    $k('Rate').value=speed;$k("Level").textContent=speed+'/10';
+    $k('Slow').disabled=speed===1;$k('Fast').disabled=speed===10;
+    $k('Rate').style.setProperty('--rate',100*(speed-1)/9+'%');
+  }
+  function speedTo(n){speed=limit(+n,1,10);speedUI();savePrefs();}
+  function mode(v){
+    if(paged===v)return;
+    stop();state.done=false;paged=v;tail=0;fit();savePrefs();
+  }
+  function closeSheet(){
+    $k("Mask").hidden=true;$k("Options").replaceChildren();
+    if(sheetFrom && sheetFrom.isConnected)sheetFrom.focus({preventScroll:true});
+  }
+  function sheet(title,html){
+    stop();if($k("Mask").hidden)sheetFrom=document.activeElement;
+    $k("Caption").textContent=title;$k("Options").innerHTML=html;$k("Mask").hidden=false;
+    $k("Sheet").scrollTop=0;$k("Dismiss").focus({preventScroll:true});
+  }
+  function confirmCount(){
+    sheet("Ghi nhận một biến?",'<p>Khi đã tụng hết bài, chọn Hoàn thành để tăng số biến lên <b>'+(state.count+1)+'</b> và trở về đầu bài. Đồng hồ giữ tổng thời gian tụng.</p>'+button('Complete','Hoàn thành','Hoàn thành','krPrimary')+button('Cancel','Chưa xong','Chưa xong','krSecondary'));
+    $k('Complete').onclick=finish;$k('Cancel').onclick=closeSheet;
+  }
+  function finish(){
+    stop();if(!$k('Mask').hidden)closeSheet();
+    state.count++;state.done=false;locate(0);drawTime();playLabel();save();tell('Đã tụng '+state.count+' biến');
+  }
+  function choose(){
+    const word=book.type==='Thần chú'?'Câu':'Dòng';
+    const hub=book.sections.length<2?'':book.sections.map((g,i)=>'<button class="krJump" data-section="'+i+'">'+esc(g.title)+'<small>Câu '+(starts[i]+1)+' – '+(starts[i]+g.lines.length)+'</small>'+right+'</button>').join("");
+    sheet("Chọn vị trí đọc",hub+'<label class="krGoto">'+word+' (1 – '+lines.length+')<input id="krWhich" type="number" inputmode="numeric" min="1" max="'+lines.length+'" value="'+(state.index+1)+'"></label>'+button("Jump","Đi đến","Đi đến","krPrimary")+button('Beginning','Về đầu bài','Về đầu bài','krSecondary'));
+    const go=i=>{closeSheet();state.done=false;locate(i);playLabel();};
+    $k('Options').querySelectorAll('[data-section]').forEach((el,i)=>el.onclick=()=>go(starts[i]));
+    $k('Beginning').onclick=()=>go(0);
+    $k("Jump").onclick=()=>{const n=$k('Which').valueAsNumber;if(Number.isInteger(n)&&n>=1&&n<=lines.length)go(n-1);else{$k('Which').setCustomValidity('Nhập số từ 1 đến '+lines.length);$k('Which').reportValidity();}};
+    $k('Which').oninput=()=>{ $k('Which').setCustomValidity('') };
+    $k('Which').onkeydown=e=>{if(e.key==='Enter')$k('Jump').click()};
+  }
+  function settings(){
+    const intro=paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
+    sheet('Cài đặt tụng kinh','<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>'+intro+' Đọc hết bài, chọn Xong 1 biến hoặc bấm dấu + bên cạnh số biến. Thời gian và vị trí đọc được lưu riêng cho từng bài trên máy.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary'));
+    const adjust=n=>{
+      size=limit(size+n,17,36);$k("Size").textContent=sizestr();$k('Down').disabled=size<=17;$k('Up').disabled=size>=36;
+      if(n){fit();savePrefs();}
+    };
+    adjust(0);$k('Down').onclick=()=>adjust(-2);$k('Up').onclick=()=>adjust(2);
+    $k('Home').onclick=()=>{closeSheet();state.done=false;locate(0);playLabel();};
+    $k('Clear').onclick=()=>{
+      sheet("Đặt lại buổi tụng?",'<p>Đưa thời gian, số biến và vị trí đọc của <b>'+esc(book.title)+'</b> về ban đầu. Các bài khác được giữ nguyên.</p>'+button('Reset','Đặt lại','Đặt lại','krPrimary')+button('No','Hủy','Hủy','krSecondary'));
+      $k('No').onclick=closeSheet;
+      $k('Reset').onclick=()=>{closeSheet();state={count:0,time:0,index:0,fraction:0,done:false};fit();save();};
+    };
+  }
+  function open(b){
+    if(book)hide();
+    book=b;state=load(b);tail=0;
+    backEl=document.querySelector('[data-chant="'+book.id+'"]');
+    const panel=document.createElement("div");panel.id="krRoot";panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',book.title);panel.innerHTML=markup();
+    document.body.append(panel);document.body.classList.add('chanting');
+    document.querySelector('.shell').setAttribute('inert','');
+    view=$k("View");textEl=$k("Text");
+    lines=[];starts=[];rows=[];
+    book.sections.forEach((sec,i)=>{
+      starts.push(lines.length);sec.lines.forEach(v=>lines.push({group:i,text:v}));
+    });
+    textEl.innerHTML=lines.map((l,i)=>'<div class="krLine'+(starts.includes(i)?' krFirst':'')+'"><em aria-hidden="true">'+(i+1)+'</em><span>'+esc(l.text)+'</span></div>').join("");
+    $k('Back').onclick=back;$k('Go').onclick=choose;$k("Gear").onclick=settings;
+    $k('Dismiss').onclick=closeSheet;$k('Mask').onclick=e=>{if(e.target===$k('Mask'))closeSheet()};
+    $k('Auto').onclick=()=>mode(false);$k('Page').onclick=()=>mode(true);
+    $k('Play').onclick=toggle;$k('Count').onclick=confirmCount;
+    $k('Prev').onclick=()=>turn(cursor-1);
+    $k('Next').onclick=()=>cursor+1<pagesList.length?turn(cursor+1):confirmCount();
+    $k('Fast').onclick=()=>speedTo(speed+1);$k('Slow').onclick=()=>speedTo(speed-1);
+    $k("Rate").oninput=e=>speedTo(e.target.value);
+    view.onscroll=()=>{
+      if(!book||paged||!rows.length||startTime!==null)return;
+      if(state.done && view.scrollTop+view.clientHeight<view.scrollHeight-2){state.done=false;playLabel();}
+      position();tail=0;
+    };
+    view.onpointerdown=e=>{
+      if(paged)swipe=[e.clientX,e.clientY];
+      else if(startTime!==null)stop();
+    };
+    view.onpointerup=e=>{
+      if(!paged||!swipe)return;
+      const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+      if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)*1.3)turn(cursor+(dx<0?1:-1));
+    };
+    view.onpointercancel=()=>{swipe=null};
+    view.onwheel=e=>{if(!paged&&startTime!==null)stop();};
+    view.addEventListener('scrollend',()=>{if(book&&!paged&&startTime===null)save()});
+    speedUI();fit();
+    $k('Back').focus({preventScroll:true});
+  }
+  function hide(){
+    if(!book)return;
+    stop();cancelAnimationFrame(fitId);
+    book=null;swipe=null;rows=[];textEl=null;view=null;
+    $k('Root').remove();document.body.classList.remove('chanting');
+    document.querySelector('.shell').removeAttribute('inert');
+    if(page===4){
+      const y=window.scrollY;render();window.scrollTo(0,y);
+      const f=document.querySelector('[data-chant="'+backEl?.dataset.chant+'"]');if(f)f.focus({preventScroll:true});
+    }
+  }
+  function addr(id='',push=false){
+    try {
+      history[push?'pushState':'replaceState']({kr:!!id},'',location.pathname+location.search+(id?'#'+id:''));
+    } catch(_){}
+  }
+  function visit(){
+    if(page!==4){page=4;vajra=false;render();topScroll();}
+    if(location.hash!=='#kinh-phat')addr('kinh-phat',true);
+  }
+  function exit(){
+    if(book)hide();
+    if(location.hash.startsWith('#kinh-phat'))addr();
+  }
+  function back(){
+    if(!book)return false;
+    if(!$k("Mask").hidden){closeSheet();return true;}
+    hide();
+    if(history.state?.kr==='reading')history.back();else addr('kinh-phat');
+    return true;
+  }
+  function handleLocation(){
+    let val=location.hash.slice(1).split('/');
+    if(val[0]==='kinh-phat'){
+      const b=findBook(val[1]);
+      if(book&&book!==b)hide();
+      if(page!==4){page=4;vajra=false;render();topScroll();}
+      if(b&&!book)open(b);
+    }else if(page===4){if(book)hide();page=0;render();topScroll();}
+  }
+  function initialize(){
+    document.addEventListener("click",e=>{
+      const btn=e.target.closest('[data-chant]');if(!btn||book)return;
+      const b=findBook(btn.dataset.chant);if(!b)return;
+      try{history.pushState({kr:'reading'},'',location.pathname+location.search+'#kinh-phat/'+b.id)}catch(_){}
+      open(b);
+    });
+    document.addEventListener("keydown",e=>{
+      if(!book){if(page===4&&!popup.open&&e.key==='Escape'){exit();page=0;render();topScroll();}return;}
+      if(e.key==="Escape"){e.preventDefault();back();return;}
+      if(!$k('Mask').hidden){
+        if(e.key==='Tab'){
+          const items=[...$k('Sheet').querySelectorAll('button:not(:disabled),input,summary,a')].filter(el=>el.offsetHeight);
+          if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus()}
+          else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus()}
+        }return;
+      }
+      if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input'))return;
+      if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return;}
+      if(['ArrowLeft','PageUp','ArrowRight','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key)){
+        e.preventDefault();const dir=['ArrowLeft','PageUp','ArrowUp'].includes(e.key)?-1:1;
+        if(paged)turn(e.key==='Home'?0:e.key==='End'?pagesList.length-1:cursor+dir);
+        else{stop();view.scrollTop=e.key==='Home'?0:e.key==='End'?view.scrollHeight:view.scrollTop+dir*(e.key.startsWith('Arrow')?lineHeight:view.clientHeight-lineHeight);}
+      }
+    },true);
+    const refit=()=>{if(book){cancelAnimationFrame(fitId);fitId=requestAnimationFrame(fit);}};
+    window.addEventListener('resize',refit);
+    if(document.fonts)document.fonts.ready.then(refit);
+    window.addEventListener("pagehide",stop);
+    window.addEventListener('popstate',handleLocation);
+    window.addEventListener('hashchange',handleLocation);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+    window.kinhPause=stop;
+    handleLocation();
+  }
+  return {library,visit,back,exit,initialize};
+})();

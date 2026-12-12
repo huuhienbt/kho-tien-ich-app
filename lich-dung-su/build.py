@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 import zlib
+from kinh.embed import embed
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "packages"
@@ -76,7 +77,7 @@ def calendar_html(data):
     require(total == 73414, 'Missing calendar dates')
     tpl = (HERE / 'lich-template.html').read_text(encoding="utf8")
     require(tpl.count("<!--LICH_DATA-->") == 1, "Calendar template")
-    page = tpl.replace("<!--LICH_DATA-->", "\n".join(rows)).encode("utf8")
+    page = embed(tpl).replace("<!--LICH_DATA-->", "\n".join(rows)).encode("utf8")
     require(len(page) < LIMIT, "Calendar HTML exceeds Cloudflare size limit")
     return page
 

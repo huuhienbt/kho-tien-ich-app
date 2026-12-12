@@ -1,0 +1,53 @@
+"""Embed the same reader in the Android and desktop calendar shells."""
+from pathlib import Path
+import json,hashlib,base64,re
+D=Path(__file__).resolve().parent
+def embed(src):
+    def edit(a,b):
+        nonlocal src
+        if src.count(a)!=1: raise ValueError('Template anchor '+a[:45])
+        src=src.replace(a,b,1)
+    books=json.loads((D/'bai.json').read_text(encoding='utf-8'))
+    assert [len(sec['lines']) for sec in books[0]['sections']]==[187,45,131,71,120]
+    assert len(books[1]['sections'][0]['lines'])==84
+    assert len(set(b['id'] for b in books))==len(books)
+    for book in books:
+        assert re.fullmatch('[a-z-]+',book['id']) and book['url'].startswith('https://')
+        for sec in book['sections']:
+            assert all(l.strip() for l in sec['lines'])
+    img=base64.b64encode((D/'phat.webp').read_bytes()).decode()
+    js=(D/'reader.js').read_text(encoding='utf-8').replace('/*BOOKS*/',json.dumps(books,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    css=(D/'reader.css').read_text(encoding='utf-8').replace('__ART__',img)
+    edit('</style>',css+'\n</style>')
+    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.1.3').replace('Phiên bản 1.1.2','Phiên bản 1.1.3')
+    edit('"Vận hạn", "Xây nhà"','"Vận hạn", "Kinh Phật"')
+    pat=r"'<path d=\"M2 15L16 3l14 12[^\n]+"
+    src,n=re.subn(pat,"""'<path d="M16 24C6 17 15 6 16 5c1 1 10 12 0 19ZM16 25C7 25 4 19 3 11c4 1 7 3 9 6M16 25c9 0 12-6 13-14-4 1-7 3-9 6M3 24c6 6 20 6 26 0"/>',""",src)
+    assert n==1
+    src=src[:src.index('const directions = [')]+src[src.index('const popup = $("popup"),'):]
+    edit('  angle = 180,\n','')
+    edit('  if (page === 4) {\n    $("angle").oninput = bearing;\n    bearing();\n  }','')
+    edit('  } else if (t.direction != null) {\n    $("angle").value = (180 + 45 * +t.direction) % 360;\n    bearing();','')
+    edit('function render() {',js+'\nfunction render() {\n  document.body.classList.toggle("scripture",page===4);')
+    edit('zodiac, house][page]','zodiac, chant.library][page]')
+    edit('window.lichBack=function(){','window.lichBack=function(){\n if(chant.back())return true;')
+    edit('window.lichReady=true;','window.lichReady=true;\nchant.initialize();')
+    edit('    page = +t.page;', '''    if(popup.open)popup.close();
+    if(+t.page===4){chant.visit();return}
+    if(page===4)chant.exit();
+    page = +t.page;''')
+    edit('function setCalMode(mode) {','function setCalMode(mode) {\n  if(page===4)chant.exit();')
+    edit('function jump(id) {','function jump(id) {\n  if(page===4)chant.exit();')
+    edit('$("today").onclick = () => {','$("today").onclick = () => {\n  if(page===4){chant.exit();page=0;vajra=false;}')
+    edit('function setDate(x) {','function setDate(x) {\n  if(page===4){chant.exit();page=0;vajra=false;}')
+    edit('      entries\n', '''      '<button class="menuItem" data-page="4">'+icons[4]+'<span>Kinh Phật</span><i>›</i></button>'+
+      entries
+''')
+    src=src.replace("if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey","if(page===4||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey")
+    src=src.replace("if(t.kdate) {","if(t.kdate) {")
+    src=src.replace("if (t.kdate) {","if (t.kdate) {\n    if(page===4)chant.exit();")
+    src=src.replace('if (popup.open) {\n      page = 0;','if (popup.open) {\n      if(page===4)chant.exit();\n      page = 0;')
+    code=re.findall('<script>(.*?)</script>',src,re.S)
+    assert len(code) in (2,3)
+    hashes=["'sha256-"+base64.b64encode(hashlib.sha256(c.encode()).digest()).decode()+"'" for c in code]
+    return re.sub('script-src [^"]+','script-src '+' '.join(hashes),src)
