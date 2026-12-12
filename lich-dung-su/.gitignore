@@ -1,0 +1,12 @@
+/public/
+__pycache__/
+*.p12
+*.jks
+*.key
+*.pem
+!public-key.pem
+*.der
+*storepass*
+Mat-khau*
+Quan-tri*
+.env*
