@@ -3,10 +3,14 @@
 *{box-sizing:border-box}body{margin:0;color:#382620;background:#f9f4e9;font:16px/1.55 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:18px}
 main{background:white;width:min(100%,460px);border-radius:18px;box-shadow:0 6px 30px #62320d17;overflow:hidden}header{background:linear-gradient(120deg,#b23222,#86131b);color:#ffe6ac;padding:26px}
 h1{margin:0;font:700 32px/1.4 Georgia,serif}small{letter-spacing:.08em;font-weight:600}section{padding:22px 26px}p{margin:0 0 14px}button,input{width:100%;font:inherit;border-radius:9px;padding:12px;border:1px solid #d8c7ae;background:#fffaf2}button{margin:10px 0 16px;background:#a52b1c;color:white;border:0;font-weight:600}a{color:#9a301d}footer{font-size:13px;color:#715443}
-.view{display:block;border-radius:9px;color:#fff5db;background:#a32b1e;text-decoration:none;text-align:center;padding:12px;font-weight:700;margin:0 0 18px}button{background:white;color:#9a301d;border:1px solid #d2a486}button:hover,.view:hover{background:#822317;color:white}input{color:#513023}footer{text-align:center}</style>
+.view{display:block;border-radius:9px;color:#fff5db;background:#a32b1e;text-decoration:none;text-align:center;padding:12px;font-weight:700;margin:0 0 18px}button{background:white;color:#9a301d;border:1px solid #d2a486}button:hover,.view:hover{background:#822317;color:white}input{color:#513023}footer{text-align:center}details{border-top:1px solid #e5d8c9;padding:12px 0 10px;margin:4px 0 6px}summary{color:#94271d;cursor:pointer;font-weight:600;padding:5px 0 10px}</style>
 <main><header><small>NGUỒN DỮ LIỆU · BẢN %%REV%%</small><h1>Lịch Dụng Sự</h1>1900 – 2100 &nbsp;·&nbsp; 73.414 ngày</header><section>
 <a class="view" href="lich.html">Xem lịch Việt và Kim Cang Thừa</a>
-<p><strong>Cập nhật lịch trên Android</strong></p><p>Trong ứng dụng Lịch Dụng Sự, mở <b>☰ → Cập nhật dữ liệu</b>. Dán địa chỉ bên dưới rồi chọn <b>Kiểm tra</b>.</p>
-<input readonly id="addr" aria-label="Địa chỉ nguồn"><button id="copy">Sao chép địa chỉ</button>
+<p><strong>Cập nhật dữ liệu trên Android</strong></p>
+<p><b>Từ bản 1.1.2</b>, lịch tự kiểm tra khi mở ứng dụng và tải dữ liệu mới khi có. Nguồn đã được cài sẵn.</p>
+<p>Vào <b>☰ → Cập nhật dữ liệu</b> để bật hoặc tắt chế độ tự động. Chọn <b>Cập nhật ngay</b> nếu muốn kiểm tra thủ công.</p>
+<details><summary>Hướng dẫn cho bản 1.1.1</summary>
+<p>Trong ứng dụng, vào <b>☰ → Cập nhật dữ liệu</b>. Dán địa chỉ bên dưới rồi chọn <b>Kiểm tra</b>.</p>
+<input readonly id="addr" aria-label="Địa chỉ nguồn"><button id="copy">Sao chép địa chỉ</button></details>
 <footer>Nguyễn Hiển &nbsp;·&nbsp; <a href="giay-phep.txt">Giấy phép</a></footer></section></main>
 <script>const box=document.querySelector('#addr'),btn=document.querySelector('#copy');box.value=new URL('.',location.href).href;btn.onclick=async()=>{box.select();try{await navigator.clipboard.writeText(box.value);btn.textContent="Đã sao chép"}catch(e){btn.textContent="Nhấn giữ địa chỉ để sao chép"}}</script></html>
