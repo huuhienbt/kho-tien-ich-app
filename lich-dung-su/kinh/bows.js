@@ -17,7 +17,7 @@
     const session=()=>{
       const o=read(id);
       const idx=limit(number(o.idx),0,max()-1);
-      return {idx,covered:limit(number(o.covered),0,35),total:number(o.total),time:number(o.time),
+      return {idx,cued:!!o.cued,covered:limit(number(o.covered),0,35),total:number(o.total),time:number(o.time),
         used:limit(number(o.used),0,span()-1),finished:!!o.finished&&idx===max()-1};
     };
     let s,loop=0,mark=0,prep=0,saveAt=0,measuring=null,meter=0;
@@ -50,6 +50,7 @@
       const seconds=Math.ceil((span()-s.used)/1000);
       let status;
       if(s.finished)status=s.covered===35?'Đã hoàn tất 35 vị':'Đã hết bài';
+      else if(speaking)status='Đang đọc danh hiệu';
       else if(byFace)status=cues[phase]||cues.LOOK;
       else if(!isPlaying())status=s.used?'Còn '+seconds+' giây':'Tự chuyển trang';
       else if(prep>0)status='Chuẩn bị · '+Math.ceil(prep/1000)+' giây';
@@ -94,67 +95,90 @@
         if(audio.state==='suspended')audio.resume().catch(()=>{});
       }catch(_){}
     }
-    function bell(twice=false){
+    function bell(){
       if(!opt.bell||!audio)return;
       try{
-        for(const delay of (twice?[0,.66]:[0])){
-          const t=audio.currentTime+.02+delay;
-          for(const [frequency,weight] of [[523.25,.14],[1048,.038],[1561,.014],[2215,.006]]){
-            const note=audio.createOscillator(),gain=audio.createGain();
-            note.frequency.value=frequency;
-            gain.gain.setValueAtTime(.0001,t);
-            gain.gain.exponentialRampToValueAtTime(weight,t+.024);
-            gain.gain.exponentialRampToValueAtTime(.0001,t+1.9);
-            note.connect(gain);gain.connect(audio.destination);note.start(t);note.stop(t+2);
-          }
+        // One strike. The partials start together and decay at different rates.
+        const t=audio.currentTime+.02;
+        for(const [frequency,weight,duration] of [[392,.14,2.05],[790,.041,1.6],[1122,.021,1.35],[1631,.009,.9]]){
+          const note=audio.createOscillator(),gain=audio.createGain();
+          note.frequency.value=frequency;
+          gain.gain.setValueAtTime(.0001,t);
+          gain.gain.exponentialRampToValueAtTime(weight,t+.018);
+          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+          note.connect(gain);gain.connect(audio.destination);note.start(t);note.stop(t+duration+.04);
         }
+        ringUntil=performance.now()+2100;
       }catch(_){}
     }
     const nativeTTS=()=>typeof CalendarData.preparePrayerVoice==='function';
+    let serial=0,speaking=0,watchdog=0,ringUntil=0,bowWaiting=false;
     function prepareVoice(){
       if(!opt.voice)return;
       try{if(nativeTTS())CalendarData.preparePrayerVoice();else window.speechSynthesis?.getVoices();}catch(_){}
     }
     function stopVoice(){
+      // Invalidate first. A cancelled engine may dispatch a completion asynchronously.
+      speaking=0;clearTimeout(watchdog);watchdog=0;
       try{
         if(nativeTTS())CalendarData.stopPrayerVoice();
-        else if(tts){tts.onerror=null;window.speechSynthesis?.cancel();}
+        else if(tts){tts.onerror=tts.onend=null;window.speechSynthesis?.cancel();}
       }catch(_){}
       tts=null;
     }
-    function unavailable(){
-      if(!voiceError&&book===bow&&isPlaying()&&opt.voice){
-        voiceError=true;tell('Máy chưa có giọng Việt ngoại tuyến. Vẫn tự chuyển trang.');
+    function spoken(token,ok){
+      if(!token||token!==speaking||book!==bow||!isPlaying())return;
+      if(document.hidden){pause();return;}
+      clearTimeout(watchdog);watchdog=0;speaking=0;
+      if(tts)tts.onend=tts.onerror=null;
+      tts=null;
+      if(ok){
+        s.cued=true;saveProgress();bell();
+      }else if(!voiceError){
+        voiceError=true;tell('Không đọc được danh hiệu. Thầy có thể tự đọc theo từng trang.');
       }
+      update();
     }
     function announce(){
-      stopVoice();bell();
-      if(!opt.voice)return;
+      if(s.cued||!opt.voice||speaking||voiceError)return;
+      const token=++serial;
+      speaking=token;
       const p=pages[s.idx],words=p.place+', '+p.name+'.';
+      // Recover from a missing callback without treating it as completed speech.
+      watchdog=setTimeout(()=>{
+        if(speaking!==token)return;
+        spoken(token,false);
+        try{if(nativeTTS())CalendarData.stopPrayerVoice();else window.speechSynthesis?.cancel();}catch(_){}
+      },30000);
       try{
-        if(nativeTTS()){CalendarData.readPrayer(words);return;}
+        if(nativeTTS()){CalendarData.readPrayer(words,token);return;}
         const syn=window.speechSynthesis;
         const voice=syn?.getVoices().find(v=>v.localService&&/^vi([-_]|$)/i.test(v.lang));
-        if(!voice){unavailable();return;}
+        if(!voice){spoken(token,false);return;}
         tts=new SpeechSynthesisUtterance(words);tts.lang='vi-VN';tts.voice=voice;tts.rate=.88;
-        tts.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')unavailable();};
+        tts.onend=()=>spoken(token,true);
+        tts.onerror=()=>spoken(token,false);
         syn.speak(tts);
-      }catch(_){unavailable();}
+      }catch(_){spoken(token,false);}
     }
     function halt(){
-      stopCamera();clearInterval(loop);loop=0;prep=0;
+      bowWaiting=false;stopCamera();clearInterval(loop);loop=0;prep=0;
       if(isPlaying()){startTime=null;awake(false);}
       stopVoice();controls();saveProgress();
     }
     function pause(){
       endMeasure();
       if(isPlaying()){
-        const t=performance.now(),dt=byFace?0:prep>0?0:Math.max(0,Math.min(t-mark,span()-s.used-1));
+        const t=performance.now(),dt=byFace||speaking||prep>0?0:Math.max(0,Math.min(t-mark,span()-s.used-1));
         s.used+=dt;s.time+=dt;
       }
       halt();
     }
     function advance(){
+      // If a bow finishes during speech, retain one page turn until the bell decays.
+      if(byFace&&(speaking||(s.cued&&performance.now()<ringUntil))){bowWaiting=true;return;}
+      bowWaiting=false;
+      if(!s.cued)bell();
       // Only a full pass through all 35 numbered pages can count.
       if(s.idx===s.covered && s.idx<35){
         s.covered++;
@@ -162,9 +186,9 @@
       }
       s.used=0;
       if(s.idx===max()-1){
-        s.finished=true;halt();bell(true);return;
+        s.finished=true;halt();return;
       }
-      s.idx++;show();saveProgress();announce();
+      s.idx++;s.cued=false;show();saveProgress();announce();
     }
     function tick(){
       if(!isPlaying()||book!==bow)return;
@@ -173,6 +197,7 @@
       let dt=Math.max(0,now-mark);mark=now;
       if(byFace){
         if(firstReady)s.time+=dt;
+        if(bowWaiting&&!speaking&&now>=ringUntil){advance();return;}
         if(now-saveAt>=2000){saveProgress();saveAt=now;}
         update();return;
       }
@@ -181,6 +206,8 @@
         if(!prep)announce();
         update();return;
       }
+      // A long name must finish before the allotted bow time starts.
+      if(speaking){s.time+=dt;update();return;}
       // Do not skip unseen pages on a delayed animation frame.
       dt=Math.min(dt,span()-s.used);s.used+=dt;s.time+=dt;
       if(s.used>=span()){advance();return;}
@@ -188,24 +215,25 @@
       update();
     }
     function restart(){
-      s.idx=0;s.covered=0;s.used=0;s.finished=false;show();saveProgress();
+      s.idx=0;s.covered=0;s.used=0;s.cued=false;s.finished=false;show();saveProgress();
     }
     function toggle(){
       if(isPlaying()){pause();return;}
       if(byFace&&!camSupport){settings();return;}
       if(s.finished)restart();
       prepareBell();prepareVoice();voiceError=false;
-      prep=byFace||s.used?0:3000;
+      prep=byFace||s.used||s.cued?0:3000;
       startTime=mark=saveAt=performance.now();awake(true);controls();
       loop=setInterval(tick,100);
       if(byFace){startCamera();update();}
+      else if(!prep)announce();
     }
     function go(idx){
       if(idx<0||idx>=max())return;
       pause();
       if(s.finished||s.covered===35)s.covered=0;
       else s.covered=Math.min(s.covered,idx);
-      s.idx=idx;s.finished=false;s.used=0;
+      s.idx=idx;s.finished=false;s.used=0;s.cued=false;
       show();saveProgress();
     }
     function choose(){
@@ -226,8 +254,8 @@
         '<input id="hdSlider" aria-label="Số giây mỗi vị" type="range" min="5" max="60" step="1">'+
         '<button class="krSecondary" id="hdMeasure">Đo thời gian một lạy</button>'+
         '<p>Bấm đo, đọc danh hiệu và lạy một lần, rồi bấm khi xong. Ứng dụng sẽ dùng thời gian đó cho mỗi vị (5–60 giây).</p></div>'+
-        toggleRow('bell','Chuông chuyển vị','Một tiếng khi bắt đầu mỗi vị, hai tiếng khi kết thúc.')+
-        toggleRow('voice','Đọc danh hiệu','Cần giọng tiếng Việt ngoại tuyến trên máy.')+
+        toggleRow('bell','Chuông sau mỗi vị','Một tiếng sau khi máy đọc xong. Khi tự đọc, chuông báo lúc hết giờ hoặc khi lạy xong.')+
+        toggleRow('voice','Đọc danh hiệu','Dùng giọng Việt trên máy. Thời gian lạy tính sau khi đọc xong.')+
         toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.')+
         '<p id="hdEstimate"></p><p id="hdHow">Chạy đủ 35 vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
         button('Apply','Xong','Xong','krPrimary')+button('Again','Về vị đầu tiên','Về vị đầu tiên','krSecondary')+
@@ -236,7 +264,7 @@
       const refresh=()=>{
         put('Val',opt.pace+' giây');H('Slider').value=opt.pace;
         H('Minus').disabled=opt.pace===5;H('Plus').disabled=opt.pace===60;
-        put('Estimate','Thời gian dự kiến từ đầu bài '+fmt(max()*opt.pace+3)+', gồm 3 giây chuẩn bị.');
+        put('Estimate','Thời gian dự kiến '+fmt(max()*opt.pace+3)+', gồm 3 giây chuẩn bị'+(opt.voice?', chưa tính lúc máy đọc.':'.'));
         update();saveOptions();saveProgress();
       };
       function pace(n){
@@ -268,11 +296,11 @@
       };
       for(const key of ['bell','voice','extras'])H(key).onchange=e=>{
         opt[key]=e.target.checked;
-        if(key==='bell'&&opt.bell){prepareBell();bell();}
+        if(key==='bell'&&opt.bell)prepareBell();
         if(key==='voice'&&opt.voice)prepareVoice();
         if(key==='extras'){
-          if(s.idx>=max()){s.idx=34;s.used=0;s.finished=s.covered===35;}
-          if(s.finished&&opt.extras&&s.idx===34){s.finished=false;s.idx=35;s.used=0;}
+          if(s.idx>=max()){s.idx=34;s.used=0;s.cued=false;s.finished=s.covered===35;}
+          if(s.finished&&opt.extras&&s.idx===34){s.finished=false;s.idx=35;s.used=0;s.cued=false;}
           show();
         }
         refresh();
@@ -304,12 +332,12 @@
         const dx=e.clientX-point[0],dy=e.clientY-point[1];point=null;
         if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(s.idx+Math.sign(-dx));
       };
-      window.kinhVoiceUnavailable=unavailable;
+
       show();$k('Back').focus({preventScroll:true});restoreAlbum();
     }
     function dispose(){
       endMeasure();clearInterval(loop);preload=null;
-      delete window.kinhVoiceUnavailable;
+
       stopCamera();byFace=false;albumGeneration++;
       if(audio){try{audio.close().catch(()=>{});}catch(_){}audio=null;}
     }

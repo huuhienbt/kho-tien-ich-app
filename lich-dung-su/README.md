@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.1.6 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.1.7 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -26,6 +26,7 @@ Trang chủ nằm ở `/`, lịch trên máy tính ở `/lich.html` và thông t
 
 Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35). Mỗi vị một trang. Nút thời gian hoặc nút điều chỉnh góc phải mở hai chế độ.
 
+- Bật **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe một tiếng chuông khi máy đọc xong mỗi danh hiệu. Khi hẹn giờ, thời gian lạy bắt đầu sau phần đọc. Nếu tự đọc hoặc máy thiếu giọng Việt, chuông vang khi hết giờ của từng vị hoặc khi camera ghi nhận một lạy. Không có chuông phụ lúc hết bài.
 - **Hẹn giờ** mặc định 15 giây mỗi vị, chỉnh được từ 5 đến 60 giây. Có thể đo thời gian một lạy. Hai trang phụ lục tùy chọn không cộng vào số lượt.
 - **Theo khuôn mặt** dùng camera trước hoặc webcam. Chọn chế độ, bấm **Xong** rồi **Bắt đầu** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
 - Bấm **Tạm dừng**, mở cài đặt, chuyển sang thẻ trình duyệt khác hoặc rời bài để tắt camera. Mỗi lần mở lại bài đều bắt đầu ở chế độ hẹn giờ. Nhịp, vị trí, thời gian và lượt hoàn tất lưu theo trình duyệt.
