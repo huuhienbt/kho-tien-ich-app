@@ -18,8 +18,17 @@ def embed(src):
     img=base64.b64encode((D/'phat.webp').read_bytes()).decode()
     js=(D/'reader.js').read_text(encoding='utf-8').replace('/*BOOKS*/',json.dumps(books,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     css=(D/'reader.css').read_text(encoding='utf-8').replace('__ART__',img)
+    # The public site includes the traditional names and the existing shared illustration.
+    names=json.loads((D/'danh-hieu.json').read_text(encoding='utf-8'))
+    assert len(set(names))==len(names)==37 and all(n.endswith(" Phật") for n in names)
+    data=json.dumps(names,ensure_ascii=False).replace('<',r'\u003c')
+    camera='\n'.join((D/f).read_text(encoding='utf-8') for f in ('face-cycle.js','camera.js','album.js'))
+    bows=(D/'bows.js').read_text(encoding='utf-8').replace('/*NAMES*/',data).replace('/*CAMERA*/',camera)
+    js=js.replace('/*BOWS*/',bows)
+    edit("connect-src 'none';", "connect-src 'none'; worker-src 'self'; media-src 'self' blob:;")
+    css+='\n'+(D/'bows.css').read_text(encoding='utf-8')
     edit('</style>',css+'\n</style>')
-    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.1.4').replace('Phiên bản 1.1.2','Phiên bản 1.1.4')
+    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.1.6').replace('Phiên bản 1.1.2','Phiên bản 1.1.6')
     edit('"Vận hạn", "Xây nhà"','"Vận hạn", "Kinh Phật"')
     pat=r"'<path d=\"M2 15L16 3l14 12[^\n]+"
     src,n=re.subn(pat,"""'<path d="M16 24C6 17 15 6 16 5c1 1 10 12 0 19ZM16 25C7 25 4 19 3 11c4 1 7 3 9 6M16 25c9 0 12-6 13-14-4 1-7 3-9 6M3 24c6 6 20 6 26 0"/>',""",src)
@@ -51,3 +60,20 @@ def embed(src):
     assert len(code) in (2,3)
     hashes=["'sha256-"+base64.b64encode(hashlib.sha256(c.encode()).digest()).decode()+"'" for c in code]
     return re.sub('script-src [^"]+','script-src '+' '.join(hashes),src)
+
+
+def camera_worker():
+    # Only the optional camera mode needs this worker. All dependencies are local.
+    vendor=D/'vendor'
+    runtime=(vendor/'face-api-1.7.15.js').read_text(encoding='utf8')
+    manifest=json.loads((vendor/'tiny-face.json').read_text(encoding='utf8'))[0]['weights']
+    def binary(name):
+        return json.dumps(base64.b64encode((vendor/name).read_bytes()).decode('ascii'))
+    return '\n'.join([
+        '/* Libraries and licenses in /giay-phep.txt */',
+        runtime,
+        ';const wManifest='+json.dumps(manifest)+';',
+        'const wasmBinary='+binary('tfjs-backend-wasm-4.22.0.wasm')+';',
+        'const data='+binary('tiny-face.bin')+';',
+        (D/'detect.js').read_text(encoding='utf8'),
+    ])

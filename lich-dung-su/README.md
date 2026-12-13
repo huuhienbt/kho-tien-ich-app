@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản ứng dụng 1.1.1 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.1.6 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -21,3 +21,17 @@ Chỉ đăng gói dữ liệu công khai. Giữ riêng bộ quản trị, mật 
 - Tắt triển khai bản xem trước từ các nhánh khác.
 
 Trang chủ nằm ở `/`, lịch trên máy tính ở `/lich.html` và thông tin cập nhật ở `/manifest.json`. Giữ nhánh lịch độc lập với nhánh main.
+
+## Lễ lạy trên web
+
+Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35). Mỗi vị một trang. Nút thời gian hoặc nút điều chỉnh góc phải mở hai chế độ.
+
+- **Hẹn giờ** mặc định 15 giây mỗi vị, chỉnh được từ 5 đến 60 giây. Có thể đo thời gian một lạy. Hai trang phụ lục tùy chọn không cộng vào số lượt.
+- **Theo khuôn mặt** dùng camera trước hoặc webcam. Chọn chế độ, bấm **Xong** rồi **Bắt đầu** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
+- Bấm **Tạm dừng**, mở cài đặt, chuyển sang thẻ trình duyệt khác hoặc rời bài để tắt camera. Mỗi lần mở lại bài đều bắt đầu ở chế độ hẹn giờ. Nhịp, vị trí, thời gian và lượt hoàn tất lưu theo trình duyệt.
+- Bản chung dùng một hình minh họa cho các danh hiệu. Nếu có gói JSON chứa bộ ảnh và lời lễ riêng, chọn **Mở gói ảnh và lời lễ** trong cài đặt. Gói lưu trong IndexedDB của trình duyệt. Chọn **Dùng lại ảnh chung** để gỡ. Không tải gói cá nhân lên kho mã nguồn.
+- Cần mở bản web qua HTTPS để dùng camera. Tệp HTML tải riêng vẫn có chế độ hẹn giờ. Camera dùng một Web Worker cùng tên miền, chỉ tải khi bắt đầu chế độ khuôn mặt. Ảnh từ camera chỉ được xử lý trong bộ nhớ máy, không lưu và không gửi qua mạng. Không nhận diện danh tính hay thu âm.
+
+## Kiểm tra bản web
+
+Chạy `python3 build.py` để xác minh chữ ký và dựng toàn bộ trang, sau đó chạy `node tests/bow-gate.cjs` để thử quy tắc chuyển vị. Có thể dùng `python3 -m http.server --bind 127.0.0.1 --directory public 8080` và mở `http://127.0.0.1:8080/lich.html#kinh-phat/hong-danh-35` trên máy phát triển. Khi thay đổi mã hay mô hình xử lý camera, đổi tên tệp worker ở cả build.py và kinh/camera.js để tránh dùng bộ nhớ đệm cũ.

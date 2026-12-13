@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 import zlib
-from kinh.embed import embed
+from kinh.embed import embed, camera_worker
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "packages"
@@ -89,7 +89,7 @@ def build():
     if OUT.exists():
         # Only allow removal of a previous build's known generated assets.
         require(not OUT.is_symlink() and all(e.is_file() and re.fullmatch(
-            r"(index\.html|lich\.html|404\.html|manifest\.json|data-\d+\.zip|_headers|giay-phep\.txt)", e.name)
+            r"(index\.html|lich\.html|404\.html|manifest\.json|data-\d+\.zip|_headers|giay-phep\.txt|le-lay-116\.js)", e.name)
             for e in OUT.iterdir()), "Unexpected public directory")
         shutil.rmtree(OUT)
     OUT.mkdir()
@@ -98,8 +98,15 @@ def build():
     (OUT / "lich.html").write_bytes(page)
     (OUT / "index.html").write_text((HERE / "index-template.html").read_text(encoding="utf8").replace("%%REV%%", str(rev)), encoding="utf8")
     (OUT / "404.html").write_text('<meta charset="utf-8"><a href="/">Trở về Lịch Dụng Sự</a>', encoding='utf8')
-    (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n/manifest.json\n  Cache-Control: no-store\n/lich.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n", encoding="utf8")
-    shutil.copyfile(HERE / "giay-phep.txt", OUT / "giay-phep.txt")
+    (OUT / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(self), microphone=()\n  X-Frame-Options: DENY\n/manifest.json\n  Cache-Control: no-store\n/lich.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n", encoding="utf8")
+    (OUT / "le-lay-116.js").write_text(camera_worker(), encoding="utf8")
+    with (OUT / "_headers").open("a", encoding="utf8") as f:
+        f.write("/le-lay-116.js\n  Content-Security-Policy: default-src 'none'; connect-src data:; script-src 'wasm-unsafe-eval'\n"
+                "  Cross-Origin-Resource-Policy: same-origin\n  Cache-Control: public, max-age=86400\n"
+                "/lich\n  Cache-Control: no-cache\n")
+    (OUT / "giay-phep.txt").write_text(
+        (HERE / "giay-phep.txt").read_text(encoding="utf8")+"\n\n"+
+        (HERE/"kinh"/"vendor"/"LICENSES.txt").read_text(encoding="utf8"), encoding="utf8")
     print(f"Verified release {rev} | 1900–2100 | 73,414 days | SHA-256 {digest}")
 
 

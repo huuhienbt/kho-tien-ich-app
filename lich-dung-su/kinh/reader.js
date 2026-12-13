@@ -2,7 +2,7 @@ const chant = (() => {
   "use strict";
   const books=/*BOOKS*/;
   const $k=id=>document.getElementById("kr"+id);
-  const findBook=id=>books.find(b=>b.id===id);
+  const findBook=id=>id===bow.id?bow:books.find(b=>b.id===id);
   const fmt=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,"0")).join(":");
   const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const svg=path=>'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+path+'</svg>';
@@ -37,13 +37,15 @@ const chant = (() => {
       const desc=seen?(o.index?'Đọc tiếp từ '+(b.type==='Thần chú'?'câu ':'dòng ')+(o.index+1):fmt(o.time/1000))+' · '+o.count+' biến':meta(b);
       return '<button data-chant="'+b.id+'" class="krCard"><i>'+[lotus,beads,pagesIcon,lotus,pagesIcon,beads][n%6]+'</i><span><strong>'+esc(b.title)+'</strong><small>'+desc+'</small></span>'+right+'</button>';
     });
-    return '<div class="krLib"><div class="krCover"><div><div class="krEyebrow">'+lotus+' TỦ KINH</div><h1>Kinh Phật</h1><p>Chọn bài để bắt đầu tụng</p></div></div><div class="krTitle"><h2>Kinh và chú</h2><span>'+books.length+' bài</span></div><div class="krBooks">'+cards.join('')+'</div></div>';
+    cards.splice(1,0,bow.card());
+    return '<div class="krLib"><div class="krCover"><div><div class="krEyebrow">'+lotus+' TỦ KINH</div><h1>Kinh Phật</h1><p>Chọn bài để bắt đầu tụng</p></div></div><div class="krTitle"><h2>Kinh và chú</h2><span>'+cards.length+' bài</span></div><div class="krBooks">'+cards.join('')+'</div></div>';
   }
   let book=null,state,rows,starts,lines,view,textEl,pagesList=[],cursor=0,lineHeight=0;
   let startTime=null,anim=0,lastFrame=0,phase=0,tail=0,savedAt=0,fitId=0,lock=null;
   let backEl=null,sheetFrom=null,swipe=null;
   const elapsed=()=>state.time+(startTime===null?0:performance.now()-startTime);
   const button=(id,txt,label,cls='')=>'<button type="button" id="kr'+id+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+txt+'</button>';
+  /*BOWS*/
   function markup(){
     return '<section class="krRead" aria-label="Tụng kinh"><div class="krArt"><div class="krPortrait" role="img" aria-label="Đức Phật Thích Ca ngồi trên đài sen"></div>'+
       '<div class="krTop">'+button('Back',left,'Về danh sách kinh')+'<h2>'+esc(book.title)+'</h2>'+button('Gear',gear,'Cài đặt tụng kinh')+'</div></div>'+
@@ -63,7 +65,7 @@ const chant = (() => {
     if($k("Total").textContent!==String(state.count))$k("Total").textContent=state.count;
   }
   function save(){
-    if(!book)return;
+    if(!book||book===bow)return;
     write(book.id,{...state,time:elapsed()});
   }
   function awake(flag){
@@ -79,6 +81,7 @@ const chant = (() => {
     $k('Play').setAttribute('aria-label',label);$k('Play').title=label;
   }
   function stop(){
+    if(book===bow){bow.pause();return;}
     if(!book)return;
     if(startTime!==null){
       state.time=elapsed();startTime=null;cancelAnimationFrame(anim);awake(false);
@@ -155,7 +158,7 @@ const chant = (() => {
     else{view.scrollTop=y;phase=view.scrollTop;position();save();}
   }
   function fit(){
-    if(!book)return;
+    if(!book||book===bow)return;
     const idx=state.index,portion=state.fraction;
     $k("Auto").setAttribute("aria-pressed",String(!paged));
     $k("Page").setAttribute("aria-pressed",String(paged));
@@ -191,6 +194,7 @@ const chant = (() => {
     stop();state.done=false;paged=v;tail=0;fit();savePrefs();
   }
   function closeSheet(){
+    if(book===bow)bow.endMeasure();
     $k("Mask").hidden=true;$k("Options").replaceChildren();
     if(sheetFrom && sheetFrom.isConnected)sheetFrom.focus({preventScroll:true});
   }
@@ -235,12 +239,13 @@ const chant = (() => {
   }
   function open(b){
     if(book)hide();
-    book=b;state=load(b);tail=0;
+    book=b;state=b===bow?null:load(b);tail=0;
     backEl=document.querySelector('[data-chant="'+book.id+'"]');
     const panel=document.createElement("div");panel.id="krRoot";panel.setAttribute('role','dialog');
-    panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',book.title);panel.innerHTML=markup();
+    panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',book.title);panel.innerHTML=b===bow?bow.markup():markup();
     document.body.append(panel);document.body.classList.add('chanting');
     document.querySelector('.shell').setAttribute('inert','');
+    if(b===bow){bow.open();return;}
     view=$k("View");textEl=$k("Text");
     lines=[];starts=[];rows=[];
     book.sections.forEach((sec,i)=>{
@@ -271,13 +276,14 @@ const chant = (() => {
     };
     view.onpointercancel=()=>{swipe=null};
     view.onwheel=e=>{if(!paged&&startTime!==null)stop();};
-    view.addEventListener('scrollend',()=>{if(book&&!paged&&startTime===null)save()});
+    view.addEventListener('scrollend',()=>{if(book&&book!==bow&&!paged&&startTime===null)save()});
     speedUI();fit();
     $k('Back').focus({preventScroll:true});
   }
   function hide(){
     if(!book)return;
     stop();cancelAnimationFrame(fitId);
+    if(book===bow)bow.dispose();
     book=null;swipe=null;rows=[];textEl=null;view=null;
     $k('Root').remove();document.body.classList.remove('chanting');
     document.querySelector('.shell').removeAttribute('inert');
@@ -333,6 +339,7 @@ const chant = (() => {
         }return;
       }
       if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input'))return;
+      if(book===bow){bow.keyboard(e);return;}
       if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return;}
       if(['ArrowLeft','PageUp','ArrowRight','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key)){
         e.preventDefault();const dir=['ArrowLeft','PageUp','ArrowUp'].includes(e.key)?-1:1;
@@ -340,7 +347,7 @@ const chant = (() => {
         else{stop();view.scrollTop=e.key==='Home'?0:e.key==='End'?view.scrollHeight:view.scrollTop+dir*(e.key.startsWith('Arrow')?lineHeight:view.clientHeight-lineHeight);}
       }
     },true);
-    const refit=()=>{if(book){cancelAnimationFrame(fitId);fitId=requestAnimationFrame(fit);}};
+    const refit=()=>{if(book&&book!==bow){cancelAnimationFrame(fitId);fitId=requestAnimationFrame(fit);}};
     window.addEventListener('resize',refit);
     if(document.fonts)document.fonts.ready.then(refit);
     window.addEventListener("pagehide",stop);
