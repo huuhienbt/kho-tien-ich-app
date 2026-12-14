@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.1.7 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.1.8 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -22,11 +22,21 @@ Chỉ đăng gói dữ liệu công khai. Giữ riêng bộ quản trị, mật 
 
 Trang chủ nằm ở `/`, lịch trên máy tính ở `/lich.html` và thông tin cập nhật ở `/manifest.json`. Giữ nhánh lịch độc lập với nhánh main.
 
+## Trôi theo câu
+
+Mở [Chú Lăng Nghiêm](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/lang-nghiem) rồi chạm vào chữ hoặc bấm **Bắt đầu**. Sau 3 giây, bài tụng chạy từ câu đang chọn. Chạm một lần để dừng hoặc đọc tiếp ngay. Vuốt lên để tìm câu sau, vuốt xuống để về câu trước, rồi chạm để tiếp tục. Trên máy tính có thể dùng phím cách, phím mũi tên hoặc con lăn. Bấm tên hội để đi đến một trong 554 câu.
+
+- Hình Phật chiếm 40% và phần đọc chiếm 60% màn hình. Khi xoay ngang trên điện thoại, hình nằm bên trái. Dải vàng nằm ở 40% chiều cao khung chữ.
+- Mặc định chữ 15 px. Bấm nút điều chỉnh góc trên bên phải để tăng đến 30 px. Ứng dụng tự thu nhỏ câu quá dài nếu không đủ chỗ.
+- Tốc độ từ 0,5× đến 2,5×. Ở 1×, mỗi câu có 1,5 giây cho 1–5 tiếng, 2,5 giây cho 6–9 tiếng và 4 giây từ 10 tiếng. Cả 5 hội mất khoảng 16 phút 37 giây, chưa tính đếm ngược hoặc nghỉ.
+- Góc dưới bên trái hiển thị thời gian còn lại theo tốc độ hiện tại. Mở phần cài đặt để xem tổng thời gian đã tụng. Khi hết bài, bấm **Xong 1 biến** rồi **Hoàn thành** để ghi nhận. Tiến độ lưu riêng trên từng thiết bị và trình duyệt.
+- Bấm **Trôi theo câu** để đổi sang **Tự cuộn** hoặc **Lật trang**. Chế độ đọc bài này được ghi nhớ riêng.
+
 ## Lễ lạy trên web
 
 Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35). Mỗi vị một trang. Nút thời gian hoặc nút điều chỉnh góc phải mở hai chế độ.
 
-- Bật **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe một tiếng chuông khi máy đọc xong mỗi danh hiệu. Khi hẹn giờ, thời gian lạy bắt đầu sau phần đọc. Nếu tự đọc hoặc máy thiếu giọng Việt, chuông vang khi hết giờ của từng vị hoặc khi camera ghi nhận một lạy. Không có chuông phụ lúc hết bài.
+- Bật **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe một tiếng chuông từ tệp MP3 tích hợp khi máy đọc xong mỗi danh hiệu. Bản ghi dài khoảng 4,15 giây. Khi hẹn giờ, thời gian lạy bắt đầu sau phần đọc. Nếu tự đọc hoặc máy thiếu giọng Việt, chuông vang khi hết giờ của từng vị hoặc khi camera ghi nhận một lạy. Không có chuông phụ lúc hết bài.
 - **Hẹn giờ** mặc định 15 giây mỗi vị, chỉnh được từ 5 đến 60 giây. Có thể đo thời gian một lạy. Hai trang phụ lục tùy chọn không cộng vào số lượt.
 - **Theo khuôn mặt** dùng camera trước hoặc webcam. Chọn chế độ, bấm **Xong** rồi **Bắt đầu** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
 - Bấm **Tạm dừng**, mở cài đặt, chuyển sang thẻ trình duyệt khác hoặc rời bài để tắt camera. Mỗi lần mở lại bài đều bắt đầu ở chế độ hẹn giờ. Nhịp, vị trí, thời gian và lượt hoàn tất lưu theo trình duyệt.

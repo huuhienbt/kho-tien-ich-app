@@ -87,29 +87,46 @@
       if(p.art&&s.idx+1<max()){preload=new Image();preload.src='data:image/webp;base64,'+pages[s.idx+1].art;}
       controls();
     }
-    // A quiet, locally synthesized bell. No network or microphone is used.
+    // Decode the bundled recording once, on a user gesture. No network requests.
+    const recording='/*BELL*/';
+    let decoded=null,loading=null,strike=null,bellRequest=0;
     function prepareBell(){
       if(!opt.bell)return;
       try{
         if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
         if(audio.state==='suspended')audio.resume().catch(()=>{});
+        if(!decoded&&!loading){
+          const ctx=audio,bytes=Uint8Array.from(atob(recording),c=>c.charCodeAt(0));
+          loading=ctx.decodeAudioData(bytes.buffer).then(buffer=>{
+            if(ctx===audio)decoded=buffer;
+          }).catch(()=>{if(ctx===audio)loading=null;});
+        }
       }catch(_){}
+    }
+    function silence(){
+      ++bellRequest;
+      if(strike){try{strike.stop()}catch(_){} strike=null;}
+      ringUntil=0;
     }
     function bell(){
       if(!opt.bell||!audio)return;
-      try{
-        // One strike. The partials start together and decay at different rates.
-        const t=audio.currentTime+.02;
-        for(const [frequency,weight,duration] of [[392,.14,2.05],[790,.041,1.6],[1122,.021,1.35],[1631,.009,.9]]){
-          const note=audio.createOscillator(),gain=audio.createGain();
-          note.frequency.value=frequency;
-          gain.gain.setValueAtTime(.0001,t);
-          gain.gain.exponentialRampToValueAtTime(weight,t+.018);
-          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-          note.connect(gain);gain.connect(audio.destination);note.start(t);note.stop(t+duration+.04);
-        }
-        ringUntil=performance.now()+2100;
-      }catch(_){}
+      silence();
+      const request=bellRequest;
+      const playStrike=()=>{
+        if(request!==bellRequest||!audio||!opt.bell||book!==bow||document.hidden)return;
+        if(!decoded){ringUntil=0;tell('Không mở được tiếng chuông trên thiết bị này.');return;}
+        try{
+          const note=audio.createBufferSource();
+          note.buffer=decoded;note.connect(audio.destination);
+          note.onended=()=>{if(strike===note)strike=null;note.disconnect();};
+          note.start();strike=note;
+          ringUntil=performance.now()+decoded.duration*1000;
+        }catch(_){ringUntil=0;}
+      };
+      if(!decoded&&loading){
+        ringUntil=performance.now()+4200;
+        loading.then(playStrike);
+      }else playStrike();
     }
     const nativeTTS=()=>typeof CalendarData.preparePrayerVoice==='function';
     let serial=0,speaking=0,watchdog=0,ringUntil=0,bowWaiting=false;
@@ -167,7 +184,7 @@
       stopVoice();controls();saveProgress();
     }
     function pause(){
-      endMeasure();
+      silence();endMeasure();
       if(isPlaying()){
         const t=performance.now(),dt=byFace||speaking||prep>0?0:Math.max(0,Math.min(t-mark,span()-s.used-1));
         s.used+=dt;s.time+=dt;
@@ -254,7 +271,7 @@
         '<input id="hdSlider" aria-label="Số giây mỗi vị" type="range" min="5" max="60" step="1">'+
         '<button class="krSecondary" id="hdMeasure">Đo thời gian một lạy</button>'+
         '<p>Bấm đo, đọc danh hiệu và lạy một lần, rồi bấm khi xong. Ứng dụng sẽ dùng thời gian đó cho mỗi vị (5–60 giây).</p></div>'+
-        toggleRow('bell','Chuông sau mỗi vị','Một tiếng sau khi máy đọc xong. Khi tự đọc, chuông báo lúc hết giờ hoặc khi lạy xong.')+
+        toggleRow('bell','Chuông sau mỗi vị','Một tiếng chuông sau khi máy đọc hết danh hiệu. Khi tự đọc, chuông báo lúc hết giờ hoặc khi lạy xong.')+
         toggleRow('voice','Đọc danh hiệu','Dùng giọng Việt trên máy. Thời gian lạy tính sau khi đọc xong.')+
         toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.')+
         '<p id="hdEstimate"></p><p id="hdHow">Chạy đủ 35 vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
@@ -339,6 +356,7 @@
       endMeasure();clearInterval(loop);preload=null;
 
       stopCamera();byFace=false;albumGeneration++;
+      silence();loading=null;
       if(audio){try{audio.close().catch(()=>{});}catch(_){}audio=null;}
     }
     return {id,title,card,markup,open,pause,keyboard,dispose,endMeasure};

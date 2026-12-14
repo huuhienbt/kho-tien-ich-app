@@ -28,8 +28,9 @@ const chant = (() => {
   const pref=read('prefs');
   const minFont=15, maxFont=30, scrollMultiplier=1.5;
   let size=limit(Math.round(+pref.size||23),minFont,maxFont), speed=limit(+pref.speed||4,1,10), paged=!!pref.paged;
-  const savePrefs=()=>write("prefs",{size,speed,paged});
-  const sizestr=()=>size+' px';
+  const savePrefs=()=>write("prefs",{size,speed,paged:verse.available()?!!read('prefs').paged:paged});
+  const fontSize=()=>verse.enabled()?verse.font:size;
+  const sizestr=()=>fontSize()+' px';
   const meta=b=>b.sections.length>1?b.sections.length+' hội · '+total(b)+' câu':(b.type==='Thần chú'?total(b)+' câu · Hán Việt':b.id==='tam-kinh'?'Hán Việt':'Diễn nghĩa tiếng Việt');
   function library(){
     const cards=books.map((b,n)=>{
@@ -46,27 +47,31 @@ const chant = (() => {
   const elapsed=()=>state.time+(startTime===null?0:performance.now()-startTime);
   const button=(id,txt,label,cls='')=>'<button type="button" id="kr'+id+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+txt+'</button>';
   /*BOWS*/
+  /*VERSE*/
   function markup(){
-    return '<section class="krRead" aria-label="Tụng kinh"><div class="krArt"><div class="krPortrait" role="img" aria-label="Đức Phật Thích Ca ngồi trên đài sen"></div>'+
-      '<div class="krTop">'+button('Back',left,'Về danh sách kinh')+'<h2>'+esc(book.title)+'</h2>'+button('Gear',gear,'Cài đặt tụng kinh')+'</div></div>'+
+    const lang=verse.available();
+    const modes=lang?'<div class="krSelect"><select id="krMode" aria-label="Chế độ đọc"><option value="verse">Trôi theo câu</option><option value="flow">Tự cuộn</option><option value="pages">Lật trang</option></select></div>':
+      '<div class="krSegment">'+button('Auto',scrollIcon+'Tự cuộn','Tự cuộn')+button('Page',pagesIcon+'Lật trang','Lật trang')+'</div>';
+    return '<section class="krRead'+(lang?' krLang':'')+'" aria-label="Tụng kinh"><div class="krArt"><div class="krPortrait" role="img" aria-label="Đức Phật Thích Ca ngồi trên đài sen"></div>'+
+      '<div class="krTop">'+button('Back',left,'Về danh sách kinh')+'<h2>'+esc(book.title)+'</h2>'+button('Gear',gear,'Cài đặt tụng kinh')+'</div><div id="krCountdown" role="status" hidden></div></div>'+
       '<div class="krPaper"><div class="krModes">'+button("Go",'<span></span><b>⌄</b>',"Chọn vị trí đọc")+
-      '<div class="krSegment">'+button('Auto',scrollIcon+'Tự cuộn','Tự cuộn')+button('Page',pagesIcon+'Lật trang','Lật trang')+'</div></div>'+
+      modes+'</div>'+
       '<div class="krTrack"><div id="krFill"></div></div>'+
       '<div id="krView" tabindex="0" aria-label="Nội dung bài tụng"><div id="krText"></div></div>'+
       '<div class="krBar" id="krSpeed"><label for="krRate">Tốc độ</label>'+button('Slow',minus,'Cuộn chậm hơn')+'<input id="krRate" aria-label="Tốc độ cuộn" type="range" min="1" max="10" step="1" value="'+speed+'">'+button('Fast',plus,'Cuộn nhanh hơn')+'<output id="krLevel" for="krRate"></output></div>'+
       '<div class="krBar" id="krSteps">'+button('Prev',left+'Trước','Trang trước')+'<span id="krNum"></span>'+button('Next','Tiếp'+right,'Trang sau')+'</div>'+
-      '<div class="krBottom"><div class="krClock"><span>Thời gian tụng</span><strong id="krTimer"></strong></div>'+
+      '<div class="krBottom"><div class="krClock"><span id="krClockLabel">Thời gian tụng</span><strong id="krTimer"></strong></div>'+
       button('Play','', 'Bắt đầu')+button('Count','<span>Số biến</span><strong><b id="krTotal"></b>'+plus+'</strong>','Ghi nhận thêm một biến')+'</div></div></section>'+
       '<div id="krMask" hidden><div id="krSheet" role="dialog" aria-modal="true" aria-labelledby="krCaption"><div class="krSheetHead"><h3 id="krCaption"></h3>'+button('Dismiss','×','Đóng bảng')+'</div><div id="krOptions"></div></div></div>';
   }
   function drawTime(){
-    const val=fmt(elapsed()/1000);
+    const val=fmt(verse.enabled()?verse.remaining():elapsed()/1000);
     if($k("Timer").textContent!==val)$k("Timer").textContent=val;
     if($k("Total").textContent!==String(state.count))$k("Total").textContent=state.count;
   }
   function save(){
     if(!book||book===bow)return;
-    write(book.id,{...state,time:elapsed()});
+    write(book.id,{...state,time:elapsed(),reader:verse.enabled()?'verse':paged?'pages':'flow'});
   }
   function awake(flag){
     if(typeof CalendarData.chanting==="function")CalendarData.chanting(flag);
@@ -74,15 +79,17 @@ const chant = (() => {
     else if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(startTime===null)l.release().catch(()=>{});else lock=l}).catch(()=>{});
   }
   function playLabel(){
-    const running=startTime!==null;
+    const running=startTime!==null||verse.waiting();
     const done=state.done&&!paged;
     const label=running?'Tạm dừng':done?'Xong 1 biến':state.time>0?'Tiếp tục':'Bắt đầu';
+    if(verse.enabled())view.classList.toggle('krHint',!running&&!done&&!state.index&&state.time===0);
     $k("Play").innerHTML=(running?pauseIcon:done?'':play)+'<span>'+label+'</span>';
     $k('Play').setAttribute('aria-label',label);$k('Play').title=label;
   }
   function stop(){
     if(book===bow){bow.pause();return;}
     if(!book)return;
+    verse.cancel();
     if(startTime!==null){
       state.time=elapsed();startTime=null;cancelAnimationFrame(anim);awake(false);
     }
@@ -90,8 +97,11 @@ const chant = (() => {
   }
   function tick(t){
     if(!book||startTime===null)return;
-    const dt=Math.max(0,Math.min(150,t-lastFrame));lastFrame=t;
-    if(!paged){
+    const dt=Math.max(0,Math.min(verse.enabled()?500:150,t-lastFrame));lastFrame=t;
+    if(verse.enabled()){
+      verse.step(dt);
+      if(startTime===null)return;
+    }else if(!paged){
       const end=view.scrollHeight-view.clientHeight;
       // Fractional accumulator prevents slow speeds from stalling on integer scrollTop.
       const pps=lineHeight*speed*scrollMultiplier/16;
@@ -108,9 +118,13 @@ const chant = (() => {
     drawTime();anim=requestAnimationFrame(tick);
   }
   function toggle(){
-    if(startTime!==null){stop();return;}
+    if(startTime!==null||verse.waiting()){stop();return;}
     if(!paged && state.done){confirmCount();return;}
-    phase=view.scrollTop;startTime=lastFrame=performance.now();awake(true);
+    if(verse.enabled()&&verse.prepare())return;
+    begin(performance.now());
+  }
+  function begin(at){
+    phase=view.scrollTop;startTime=lastFrame=at;awake(true);
     playLabel();anim=requestAnimationFrame(tick);
   }
   const firstAt=top=>{
@@ -151,6 +165,7 @@ const chant = (() => {
     position();save();
   }
   function locate(i,portion=0){
+    if(verse.enabled()){verse.align(i,portion);save();return;}
     const r=rows[limit(i,0,rows.length-1)];
     const y=r.top+portion*r.h;
     tail=0;
@@ -160,17 +175,21 @@ const chant = (() => {
   function fit(){
     if(!book||book===bow)return;
     const idx=state.index,portion=state.fraction;
-    $k("Auto").setAttribute("aria-pressed",String(!paged));
-    $k("Page").setAttribute("aria-pressed",String(paged));
+    if(!verse.available()){
+      $k("Auto").setAttribute("aria-pressed",String(!paged));
+      $k("Page").setAttribute("aria-pressed",String(paged));
+    }
     $k("Steps").hidden=!paged;$k("Speed").hidden=paged;
     view.classList.toggle("isPages",paged);
     textEl.style.transform="none";textEl.style.clipPath="none";
-    textEl.style.fontSize=size+"px";
-    lineHeight=Math.round(size*1.57);
+    textEl.style.fontSize=fontSize()+"px";
+    lineHeight=Math.round(fontSize()*1.57);
     textEl.style.lineHeight=lineHeight+'px';
+    verse.fitView();
     const height=view.clientHeight;
     if(!height)return;
     rows=Array.from(textEl.children,(el,i)=>({top:el.offsetTop,h:el.offsetHeight,group:lines[i].group}));
+    if(verse.enabled()){locate(idx,portion);playLabel();return;}
     // Keep a verse on one page whenever possible. Split exceptionally long verses at line boundaries.
     pagesList=[0];
     const fitH=Math.max(lineHeight,Math.floor((height-1)/lineHeight)*lineHeight);
@@ -184,6 +203,8 @@ const chant = (() => {
     phase=view.scrollTop;playLabel();drawTime();
   }
   function speedUI(){
+    if(verse.enabled()){verse.rateUI();return;}
+    $k('Rate').removeAttribute('aria-valuetext');
     $k('Rate').value=speed;$k("Level").textContent=speed+'/10';
     $k('Slow').disabled=speed===1;$k('Fast').disabled=speed===10;
     $k('Rate').style.setProperty('--rate',100*(speed-1)/9+'%');
@@ -209,7 +230,7 @@ const chant = (() => {
   }
   function finish(){
     stop();if(!$k('Mask').hidden)closeSheet();
-    state.count++;state.done=false;locate(0);drawTime();playLabel();save();tell('Đã tụng '+state.count+' biến');
+    verse.reset();state.count++;state.done=false;locate(0);drawTime();playLabel();save();tell('Đã tụng '+state.count+' biến');
   }
   function choose(){
     const word=book.type==='Thần chú'?'Câu':'Dòng';
@@ -223,18 +244,22 @@ const chant = (() => {
     $k('Which').onkeydown=e=>{if(e.key==='Enter')$k('Jump').click()};
   }
   function settings(){
-    const intro=paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
+    const intro=verse.enabled()?'Câu đang tụng nằm trong dải vàng. Chạm vào chữ để bắt đầu, tạm dừng hoặc tiếp tục. Vuốt dọc để tìm câu rồi chạm để đọc tiếp. Khi bắt đầu, máy đếm ngược 3 giây. Ở tốc độ 1×, câu 1–5 tiếng có 1,5 giây, 6–9 tiếng có 2,5 giây và từ 10 tiếng có 4 giây. Tổng thời gian đã tụng là '+fmt(elapsed()/1000)+'.':paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
     sheet('Cài đặt tụng kinh','<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize" aria-live="polite">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>Cỡ chữ từ '+minFont+' đến '+maxFont+' px. '+intro+' Đọc hết bài, chọn <b>Xong 1 biến</b> hoặc dấu <b>+</b>, rồi bấm <b>Hoàn thành</b>.</p><p>Số biến, thời gian và vị trí đọc được lưu riêng cho từng bài trên thiết bị này. Xem lại số biến trong danh sách Kinh Phật. Dữ liệu này không tự đồng bộ giữa các thiết bị.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary'));
     const adjust=n=>{
-      size=limit(size+n,minFont,maxFont);$k("Size").textContent=sizestr();$k('Down').disabled=size<=minFont;$k('Up').disabled=size>=maxFont;
-      if(n){fit();savePrefs();}
+      const value=limit(fontSize()+n,minFont,maxFont);
+      if(n){
+        if(verse.enabled())verse.resize(value);else{size=value;savePrefs();}
+        fit();
+      }
+      $k("Size").textContent=sizestr();$k('Down').disabled=value<=minFont;$k('Up').disabled=value>=maxFont;
     };
     adjust(0);$k('Down').onclick=()=>adjust(-1);$k('Up').onclick=()=>adjust(1);
-    $k('Home').onclick=()=>{closeSheet();state.done=false;locate(0);playLabel();};
+    $k('Home').onclick=()=>{closeSheet();verse.reset();state.done=false;locate(0);playLabel();};
     $k('Clear').onclick=()=>{
       sheet("Đặt lại buổi tụng?",'<p>Đưa thời gian, số biến và vị trí đọc của <b>'+esc(book.title)+'</b> về ban đầu. Các bài khác được giữ nguyên.</p>'+button('Reset','Đặt lại','Đặt lại','krPrimary')+button('No','Hủy','Hủy','krSecondary'));
       $k('No').onclick=closeSheet;
-      $k('Reset').onclick=()=>{closeSheet();state={count:0,time:0,index:0,fraction:0,done:false};fit();save();};
+      $k('Reset').onclick=()=>{closeSheet();verse.reset();state={count:0,time:0,index:0,fraction:0,done:false};fit();save();};
     };
   }
   function open(b){
@@ -254,36 +279,44 @@ const chant = (() => {
     textEl.innerHTML=lines.map((l,i)=>'<div class="krLine'+(starts.includes(i)?' krFirst':'')+'"><em aria-hidden="true">'+(i+1)+'</em><span>'+esc(l.text)+'</span></div>').join("");
     $k('Back').onclick=back;$k('Go').onclick=choose;$k("Gear").onclick=settings;
     $k('Dismiss').onclick=closeSheet;$k('Mask').onclick=e=>{if(e.target===$k('Mask'))closeSheet()};
-    $k('Auto').onclick=()=>mode(false);$k('Page').onclick=()=>mode(true);
+    verse.init();
+    if(!verse.available()){$k('Auto').onclick=()=>mode(false);$k('Page').onclick=()=>mode(true);}
     $k('Play').onclick=toggle;$k('Count').onclick=confirmCount;
     $k('Prev').onclick=()=>turn(cursor-1);
     $k('Next').onclick=()=>cursor+1<pagesList.length?turn(cursor+1):confirmCount();
-    $k('Fast').onclick=()=>speedTo(speed+1);$k('Slow').onclick=()=>speedTo(speed-1);
-    $k("Rate").oninput=e=>speedTo(e.target.value);
+    const adjustSpeed=by=>verse.enabled()?verse.setRate(verse.rate+by/10):speedTo(speed+by);
+    $k('Fast').onclick=()=>adjustSpeed(1);$k('Slow').onclick=()=>adjustSpeed(-1);
+    $k("Rate").oninput=e=>verse.enabled()?verse.setRate(+e.target.value):speedTo(e.target.value);
     view.onscroll=()=>{
-      if(!book||paged||!rows.length||startTime!==null)return;
+      if(!book||verse.enabled()||paged||!rows.length||startTime!==null)return;
       if(state.done && view.scrollTop+view.clientHeight<view.scrollHeight-2){state.done=false;playLabel();}
       position();tail=0;
     };
     view.onpointerdown=e=>{
+      if(verse.enabled()){verse.down(e);return;}
       if(paged)swipe=[e.clientX,e.clientY];
       else if(startTime!==null)stop();
     };
+    view.onclick=e=>{if(verse.enabled()&&e.detail===0)toggle();};
+    view.onpointermove=e=>{if(verse.enabled())verse.move(e);};
     view.onpointerup=e=>{
+      if(verse.enabled()){verse.up(e);return;}
       if(!paged||!swipe)return;
       const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
       if(Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)*1.3)turn(cursor+(dx<0?1:-1));
     };
-    view.onpointercancel=()=>{swipe=null};
-    view.onwheel=e=>{if(!paged&&startTime!==null)stop();};
+    view.onpointercancel=e=>{swipe=null;if(verse.enabled())verse.up(e,true);};
+    view.onwheel=e=>{if(verse.enabled()){verse.wheel(e);return;}if(!paged&&startTime!==null)stop();};
     view.addEventListener('scrollend',()=>{if(book&&book!==bow&&!paged&&startTime===null)save()});
-    speedUI();fit();
+    if(!verse.available())speedUI();
+    fit();
     $k('Back').focus({preventScroll:true});
   }
   function hide(){
     if(!book)return;
     stop();cancelAnimationFrame(fitId);
     if(book===bow)bow.dispose();
+    if(verse.available())paged=!!read("prefs").paged;
     book=null;swipe=null;rows=[];textEl=null;view=null;
     $k('Root').remove();document.body.classList.remove('chanting');
     document.querySelector('.shell').removeAttribute('inert');
@@ -338,12 +371,15 @@ const chant = (() => {
           else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus()}
         }return;
       }
-      if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input'))return;
+      if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return;
       if(book===bow){bow.keyboard(e);return;}
       if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return;}
       if(['ArrowLeft','PageUp','ArrowRight','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key)){
         e.preventDefault();const dir=['ArrowLeft','PageUp','ArrowUp'].includes(e.key)?-1:1;
-        if(paged)turn(e.key==='Home'?0:e.key==='End'?pagesList.length-1:cursor+dir);
+        if(verse.enabled()){
+          const jump=e.key.startsWith('Page')?Math.max(1,Math.floor(view.clientHeight/(lineHeight+8))):1;
+          verse.seek(e.key==='Home'?0:e.key==='End'?rows.length-1:state.index+dir*jump);
+        }else if(paged)turn(e.key==='Home'?0:e.key==='End'?pagesList.length-1:cursor+dir);
         else{stop();view.scrollTop=e.key==='Home'?0:e.key==='End'?view.scrollHeight:view.scrollTop+dir*(e.key.startsWith('Arrow')?lineHeight:view.clientHeight-lineHeight);}
       }
     },true);
