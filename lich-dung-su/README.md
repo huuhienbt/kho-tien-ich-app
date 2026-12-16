@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.1.8 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.1.9 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -34,13 +34,23 @@ Mở [Chú Lăng Nghiêm](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-ph
 
 ## Lễ lạy trên web
 
-Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35). Mỗi vị một trang. Nút thời gian hoặc nút điều chỉnh góc phải mở hai chế độ.
+Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35) hoặc [Hồng Danh Bảo Sám 88 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-88) trong **Kinh Phật**. Mỗi lần vào một trong hai bài, ứng dụng chọn **Theo khuôn mặt** nếu thiết bị hỗ trợ. Chỉ khi bấm **Bắt đầu** thì ứng dụng mới yêu cầu quyền dùng camera. Có thể chọn **Hẹn giờ** trong cài đặt, kể cả khi chưa cấp quyền.
+
+### Hồng Danh Bảo Sám 88 Vị Phật
+
+Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang Ni Tự, Ottawa](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Có thể bật thêm Pháp Giới Tạng Thân A Di Đà Phật trong **Thêm trang phụ lục**.
+
+- Mỗi trang hiển thị một vị. Bấm **Vị 01 / 88** để tìm nhanh hoặc vuốt ngang để xem từng vị. Lễ lần lượt đủ 88 vị chính sẽ ghi một lượt, kể cả khi đã chọn đọc thêm phụ lục. Nhảy đến vị cuối sẽ không tự cộng lượt.
+- Chọn **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe máy đọc rồi ngân một tiếng chuông. Nếu đã lạy trong lúc máy đọc, ứng dụng chờ chuông ngân hết trước khi chuyển sang vị kế tiếp.
+- Hình của bài 88 vị được đóng gói sẵn trong APK. Bản web tải lần lượt hình đang xem và hình kế tiếp từ cùng trang lịch. Vị trí, thời gian và số lượt lưu riêng cho từng bài trên thiết bị đang dùng.
+
+### Cách dùng chung
 
 - Bật **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe một tiếng chuông từ tệp MP3 tích hợp khi máy đọc xong mỗi danh hiệu. Bản ghi dài khoảng 4,15 giây. Khi hẹn giờ, thời gian lạy bắt đầu sau phần đọc. Nếu tự đọc hoặc máy thiếu giọng Việt, chuông vang khi hết giờ của từng vị hoặc khi camera ghi nhận một lạy. Không có chuông phụ lúc hết bài.
-- **Hẹn giờ** mặc định 15 giây mỗi vị, chỉnh được từ 5 đến 60 giây. Có thể đo thời gian một lạy. Hai trang phụ lục tùy chọn không cộng vào số lượt.
-- **Theo khuôn mặt** dùng camera trước hoặc webcam. Chọn chế độ, bấm **Xong** rồi **Bắt đầu** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
-- Bấm **Tạm dừng**, mở cài đặt, chuyển sang thẻ trình duyệt khác hoặc rời bài để tắt camera. Mỗi lần mở lại bài đều bắt đầu ở chế độ hẹn giờ. Nhịp, vị trí, thời gian và lượt hoàn tất lưu theo trình duyệt.
-- Bản chung dùng một hình minh họa cho các danh hiệu. Nếu có gói JSON chứa bộ ảnh và lời lễ riêng, chọn **Mở gói ảnh và lời lễ** trong cài đặt. Gói lưu trong IndexedDB của trình duyệt. Chọn **Dùng lại ảnh chung** để gỡ. Không tải gói cá nhân lên kho mã nguồn.
+- **Hẹn giờ** mặc định 15 giây mỗi vị, chỉnh được từ 5 đến 60 giây. Có thể đo thời gian một lạy. Các trang phụ lục tùy chọn không cộng vào số lượt.
+- **Theo khuôn mặt** dùng camera trước hoặc webcam. Bấm **Bắt đầu** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
+- Bấm **Tạm dừng**, mở cài đặt, chuyển sang thẻ trình duyệt khác hoặc rời bài để tắt camera. Nhịp, vị trí, thời gian và lượt hoàn tất lưu theo trình duyệt.
+- Riêng bài 35 vị trên web dùng một hình minh họa chung. Nếu có gói JSON chứa bộ ảnh và lời lễ riêng, chọn **Mở gói ảnh và lời lễ** trong cài đặt. Gói lưu trong IndexedDB của trình duyệt. Chọn **Dùng lại ảnh chung** để gỡ. Không tải gói cá nhân lên kho mã nguồn.
 - Cần mở bản web qua HTTPS để dùng camera. Tệp HTML tải riêng vẫn có chế độ hẹn giờ. Camera dùng một Web Worker cùng tên miền, chỉ tải khi bắt đầu chế độ khuôn mặt. Ảnh từ camera chỉ được xử lý trong bộ nhớ máy, không lưu và không gửi qua mạng. Không nhận diện danh tính hay thu âm.
 
 ## Kiểm tra bản web

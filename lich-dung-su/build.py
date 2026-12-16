@@ -88,11 +88,21 @@ def build():
     page = calendar_html(data)
     if OUT.exists():
         # Only allow removal of a previous build's known generated assets.
-        require(not OUT.is_symlink() and all(e.is_file() and re.fullmatch(
+        def portraits(d):
+            return (d.name=='bao-sam' and d.is_dir() and not d.is_symlink()
+                    and all(f.is_file() and re.fullmatch(r'0[0-8][0-9]\.webp',f.name) for f in d.iterdir()))
+        require(not OUT.is_symlink() and all(portraits(e) or e.is_file() and re.fullmatch(
             r"(index\.html|lich\.html|404\.html|manifest\.json|data-\d+\.zip|_headers|giay-phep\.txt|le-lay-116\.js)", e.name)
             for e in OUT.iterdir()), "Unexpected public directory")
         shutil.rmtree(OUT)
     OUT.mkdir()
+    (OUT/"bao-sam").mkdir()
+    # Keep the 89 portraits separate so opening the calendar never fetches the whole album.
+    for index in range(1,90):
+        name=f"{index:03d}.webp"
+        image=(HERE/"kinh"/"bao-sam"/name).read_bytes()
+        require(image[:4]==b"RIFF" and image[8:12]==b"WEBP" and 1024 < len(image)<500000,name)
+        (OUT/"bao-sam"/name).write_bytes(image)
     (OUT / f"data-{rev}.zip").write_bytes(data)
     (OUT / "manifest.json").write_bytes(raw)
     (OUT / "lich.html").write_bytes(page)

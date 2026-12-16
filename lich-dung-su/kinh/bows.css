@@ -128,3 +128,13 @@
  .hdArt.commonArt+.hdCall{padding-block:4px 12px}
  .hdArt.commonArt+.hdCall #hdName{font-size:clamp(21px,4.2vw,32px)}
 }
+
+.hdBaoSam .hdArt{background:radial-gradient(ellipse at center,#fef8e5,#efe0c4);isolation:isolate}
+.hdBaoSam .hdArt:before,.hdBaoSam .hdArt:after,.hdBaoSam .hdHalo{display:none}
+.hdBaoSam #hdImage{mix-blend-mode:normal;inset:3% auto auto 50%;transform:translateX(-50%);height:94%;width:auto;max-width:96%;border-radius:5px;box-shadow:0 2px 14px #653e1833;object-fit:contain}
+.hdBaoSam .hdCall{padding-top:12px}
+.hdBaoSam #hdName{max-width:17em}
+.hdBaoSam .hdArt.commonArt{background:var(--kr-bg) center 37% / cover no-repeat}
+#krSheet .hdSource{font-size:14px;line-height:1.6}
+@media(max-height:650px){.hdBaoSam .hdCall{padding-block:6px 8px}}
+@media(min-aspect-ratio:6/5) and (min-width:520px){.hdBaoSam #hdImage{width:96%;height:96%;top:2%;box-shadow:none}}

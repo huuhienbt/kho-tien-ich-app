@@ -1,23 +1,31 @@
   // One page per invocation. Scheduled turns or optional on-device face detection.
-  const bow=(()=>{
-    const id='hong-danh-35',title='Hồng Danh Sám Hối 35 Vị Phật',names=/*NAMES*/;
+  let prayerToken=0;
+  const source88='<p class="hdSource">Danh hiệu và hình theo <a href="https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php" target="_blank" rel="noopener noreferrer">Hiếu Giang Ni Tự ↗</a>. Trang phụ lục không tính vào lượt lễ.</p>';
+  const bow=createBows('hong-danh-35','Hồng Danh Sám Hối 35 Vị Phật',35,/*NAMES*/);
+  const baoSam=createBows('hong-danh-88','Hồng Danh Bảo Sám 88 Vị Phật',88,/*BAOSAM*/);
+  function createBows(id,title,count,names){
+    const full=count===88;
     const standard=names.map((name,i)=>({page:i+1,name,place:'Nam Mô',vow:''}));
     let pages=standard;
+    const artAt=i=>full?'./bao-sam/'+String(i+1).padStart(3,'0')+'.webp':
+      pages[i].art?'data:image/webp;base64,'+pages[i].art:'';
     const H=k=>document.getElementById("hd"+k);
     const clockIcon=svg('<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6M12 2v3"/>');
     const listIcon=svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>');
-    const prefs=id+'.preferences',pref=read(prefs);
+    const prefs=id+'.preferences',local=read(prefs);
+    const inherited=full?read('hong-danh-35.preferences'):{};
+    const pref={...inherited,...local,extras:local.extras};
     const opt={pace:limit(Math.round(+pref.pace||15),5,60),bell:pref.bell!==false,
       voice:!!pref.voice,extras:!!pref.extras};
-    const max=()=>opt.extras?37:35;
+    const max=()=>opt.extras?pages.length:count;
     const pad=n=>String(n).padStart(2,'0');
-    const label=i=>i<35?'Vị '+pad(i+1)+' / 35':'Phụ lục '+(i-34)+' / 2';
+    const label=i=>i<count?'Vị '+pad(i+1)+' / '+count:'Phụ lục '+(i-count+1)+' / '+(pages.length-count);
     const span=()=>opt.pace*1000;
     const number=x=>Math.max(0,Math.floor(+x||0));
     const session=()=>{
       const o=read(id);
       const idx=limit(number(o.idx),0,max()-1);
-      return {idx,cued:!!o.cued,covered:limit(number(o.covered),0,35),total:number(o.total),time:number(o.time),
+      return {idx,cued:!!o.cued,covered:limit(number(o.covered),0,count),total:number(o.total),time:number(o.time),
         used:limit(number(o.used),0,span()-1),finished:!!o.finished&&idx===max()-1};
     };
     let s,loop=0,mark=0,prep=0,saveAt=0,measuring=null,meter=0;
@@ -25,12 +33,12 @@
     /*CAMERA*/
     function card(){
       const o=session();
-      const hint=o.finished?'Đã hết bài':o.idx||o.used?'Tiếp tục · '+label(o.idx):'Hẹn giờ hoặc dùng camera';
-      return '<button class="krCard hdCard" data-chant="'+id+'"><i>'+lotus+'</i><span><strong>'+title+'</strong><small>'+hint+' · '+(o.total?o.total+' lượt':opt.pace+' giây/vị')+'</small></span>'+right+'</button>';
+      const hint=o.finished?'Đã hết bài':o.idx||o.used?'Tiếp tục · '+label(o.idx):(camSupport?'Theo khuôn mặt':'Hẹn giờ');
+      return '<button class="krCard hdCard" data-chant="'+id+'"><i>'+lotus+'</i><span><strong>'+title+'</strong><small>'+hint+' · '+(o.total?o.total+' lượt':count+' vị')+'</small></span>'+right+'</button>';
     }
     function markup(){
-      return '<section class="hdPage" aria-label="'+title+'">'+
-        '<header class="hdHead">'+button('Back',left,'Về danh sách kinh')+'<h2>Hồng Danh Sám Hối</h2>'+button('Gear',gear,'Cài đặt lễ lạy')+'</header>'+
+      return '<section class="hdPage'+(full?' hdBaoSam':'')+'" aria-label="'+title+'">'+
+        '<header class="hdHead">'+button('Back',left,'Về danh sách kinh')+'<h2>'+(full?'Hồng Danh Bảo Sám':'Hồng Danh Sám Hối')+'</h2>'+button('Gear',gear,'Cài đặt lễ lạy')+'</header>'+
         '<div class="hdBody" id="hdBody"><div class="hdArt"><div class="hdHalo"></div><img id="hdImage" alt="" draggable="false"></div>'+
         '<div class="hdCall"><button id="hdIndex" aria-label="Chọn vị Phật">'+listIcon+'<span id="hdPage"></span></button>'+
         '<div aria-live="polite" aria-atomic="true"><div id="hdPlace"></div><h1 id="hdName"></h1></div>'+
@@ -39,7 +47,7 @@
         '<div class="hdInfo"><button id="hdPace" aria-label="Chỉnh thời gian mỗi vị">'+clockIcon+'<span id="hdSeconds"></span><span aria-hidden="true" class="hdCaret"></span></button><b id="hdState" role="status"></b></div>'+
         '<div class="hdActions"><button id="hdPrev" aria-label="Vị trước">'+left+'<span>Trước</span></button>'+
         '<button id="hdPlay"></button><button id="hdNext" aria-label="Vị sau"><span>Tiếp</span>'+right+'</button></div>'+
-        '<div class="hdTotals"><span>Thời gian lễ <b id="hdTime"></b></span><span>Đủ 35 vị <b id="hdTotal"></b></span></div></div></section>'+
+        '<div class="hdTotals"><span>Thời gian lễ <b id="hdTime"></b></span><span>Đủ '+count+' vị <b id="hdTotal"></b></span></div></div></section>'+
         '<div id="krMask" hidden><div id="krSheet" role="dialog" aria-modal="true" aria-labelledby="krCaption"><div class="krSheetHead"><h3 id="krCaption"></h3>'+button('Dismiss','×','Đóng bảng')+'</div><div id="krOptions"></div></div></div>';
     }
     const isPlaying=()=>startTime!==null;
@@ -49,7 +57,7 @@
     function update(){
       const seconds=Math.ceil((span()-s.used)/1000);
       let status;
-      if(s.finished)status=s.covered===35?'Đã hoàn tất 35 vị':'Đã hết bài';
+      if(s.finished)status=s.covered===count?'Đã hoàn tất '+count+' vị':'Đã hết bài';
       else if(speaking)status='Đang đọc danh hiệu';
       else if(byFace)status=cues[phase]||cues.LOOK;
       else if(!isPlaying())status=s.used?'Còn '+seconds+' giây':'Tự chuyển trang';
@@ -72,19 +80,23 @@
     }
     function show(){
       const p=pages[s.idx];
-      H('Image').hidden=!p.art;
-      H('Image').parentNode.classList.toggle('commonArt',!p.art);
-      if(p.art){
-        H('Image').src='data:image/webp;base64,'+p.art;
-        H('Image').alt=p.name;
-      }else H('Image').removeAttribute('src');
+      const img=H('Image'),art=artAt(s.idx);
+      img.onerror=()=>{
+        if(book!==bow||img.getAttribute('src')!==art)return;
+        img.hidden=true;
+        img.parentNode.classList.add('commonArt');
+        if(full)tell('Chưa tải được ảnh của vị này. Đang dùng hình minh họa chung.');
+      };
+      img.hidden=!art;
+      img.parentNode.classList.toggle('commonArt',!art);
+      if(art){img.alt=p.name;img.src=art;}else img.removeAttribute('src');
       put('Page',label(s.idx));put('Place',p.place);put('Name',p.name);put('Vow',p.vow);
       H('Caption').hidden=!p.vow;
       H('Body').scrollTop=0;
       H('Index').parentNode.scrollTop=0;
       H('Index').setAttribute('aria-label',label(s.idx)+' · Chọn vị Phật');
       preload=null;
-      if(p.art&&s.idx+1<max()){preload=new Image();preload.src='data:image/webp;base64,'+pages[s.idx+1].art;}
+      if(art&&s.idx+1<max()){preload=new Image();preload.src=artAt(s.idx+1);}
       controls();
     }
     // Decode the bundled recording once, on a user gesture. No network requests.
@@ -129,7 +141,7 @@
       }else playStrike();
     }
     const nativeTTS=()=>typeof CalendarData.preparePrayerVoice==='function';
-    let serial=0,speaking=0,watchdog=0,ringUntil=0,bowWaiting=false;
+    let speaking=0,watchdog=0,ringUntil=0,bowWaiting=false;
     function prepareVoice(){
       if(!opt.voice)return;
       try{if(nativeTTS())CalendarData.preparePrayerVoice();else window.speechSynthesis?.getVoices();}catch(_){}
@@ -158,9 +170,9 @@
     }
     function announce(){
       if(s.cued||!opt.voice||speaking||voiceError)return;
-      const token=++serial;
+      const token=++prayerToken;
       speaking=token;
-      const p=pages[s.idx],words=p.place+', '+p.name+'.';
+      const p=pages[s.idx],words=p.place+(p.place==='Nam Mô'?' ':', ')+p.name+'.';
       // Recover from a missing callback without treating it as completed speech.
       watchdog=setTimeout(()=>{
         if(speaking!==token)return;
@@ -196,10 +208,10 @@
       if(byFace&&(speaking||(s.cued&&performance.now()<ringUntil))){bowWaiting=true;return;}
       bowWaiting=false;
       if(!s.cued)bell();
-      // Only a full pass through all 35 numbered pages can count.
-      if(s.idx===s.covered && s.idx<35){
+      // Only a full pass through all numbered pages can count.
+      if(s.idx===s.covered && s.idx<count){
         s.covered++;
-        if(s.covered===35)s.total++;
+        if(s.covered===count)s.total++;
       }
       s.used=0;
       if(s.idx===max()-1){
@@ -248,14 +260,14 @@
     function go(idx){
       if(idx<0||idx>=max())return;
       pause();
-      if(s.finished||s.covered===35)s.covered=0;
+      if(s.finished||s.covered===count)s.covered=0;
       else s.covered=Math.min(s.covered,idx);
       s.idx=idx;s.finished=false;s.used=0;s.cued=false;
       show();saveProgress();
     }
     function choose(){
-      const list=pages.slice(0,max()).map((p,i)=>'<button class="hdJump" data-buddha="'+i+'" aria-current="'+(i===s.idx?'page':'false')+'"><b>'+(i<35?pad(i+1):'+'+(i-34))+'</b><span>'+esc(p.name)+'</span>'+right+'</button>').join('');
-      sheet('Chọn vị Phật','<p>Chọn một vị để xem. Muốn ghi đủ một lượt, hãy lễ theo thứ tự từ vị đầu đến hết vị thứ 35.</p>'+list);
+      const list=pages.slice(0,max()).map((p,i)=>'<button class="hdJump" data-buddha="'+i+'" aria-current="'+(i===s.idx?'page':'false')+'"><b>'+(i<count?pad(i+1):'+'+(i-count+1))+'</b><span>'+esc(p.name)+'</span>'+right+'</button>').join('');
+      sheet('Chọn vị Phật','<p>Chọn một vị để xem. Muốn ghi đủ một lượt, hãy lễ theo thứ tự từ vị đầu đến hết vị thứ '+count+'.</p>'+list);
       $k('Options').querySelectorAll('[data-buddha]').forEach((b,i)=>b.onclick=()=>{closeSheet();go(i);});
     }
     function endMeasure(){
@@ -273,11 +285,12 @@
         '<p>Bấm đo, đọc danh hiệu và lạy một lần, rồi bấm khi xong. Ứng dụng sẽ dùng thời gian đó cho mỗi vị (5–60 giây).</p></div>'+
         toggleRow('bell','Chuông sau mỗi vị','Một tiếng chuông sau khi máy đọc hết danh hiệu. Khi tự đọc, chuông báo lúc hết giờ hoặc khi lạy xong.')+
         toggleRow('voice','Đọc danh hiệu','Dùng giọng Việt trên máy. Thời gian lạy tính sau khi đọc xong.')+
-        toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.')+
-        '<p id="hdEstimate"></p><p id="hdHow">Chạy đủ 35 vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
+        (full?toggleRow('extras','Thêm trang phụ lục','Pháp Giới Tạng Thân A Di Đà Phật, sau 88 vị.'):
+          toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.'))+
+        '<p id="hdEstimate"></p><p id="hdHow">Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
         button('Apply','Xong','Xong','krPrimary')+button('Again','Về vị đầu tiên','Về vị đầu tiên','krSecondary')+
-        albumOptions());
-      bindAlbum();
+        (full?source88:albumOptions()));
+      if(!full)bindAlbum();
       const refresh=()=>{
         put('Val',opt.pace+' giây');H('Slider').value=opt.pace;
         H('Minus').disabled=opt.pace===5;H('Plus').disabled=opt.pace===60;
@@ -316,8 +329,8 @@
         if(key==='bell'&&opt.bell)prepareBell();
         if(key==='voice'&&opt.voice)prepareVoice();
         if(key==='extras'){
-          if(s.idx>=max()){s.idx=34;s.used=0;s.cued=false;s.finished=s.covered===35;}
-          if(s.finished&&opt.extras&&s.idx===34){s.finished=false;s.idx=35;s.used=0;s.cued=false;}
+          if(s.idx>=max()){s.idx=count-1;s.used=0;s.cued=false;s.finished=s.covered===count;}
+          if(s.finished&&opt.extras&&s.idx===count-1){s.finished=false;s.idx=count;s.used=0;s.cued=false;}
           show();
         }
         refresh();
@@ -334,7 +347,7 @@
     }
     function open(){
       s=session();startTime=null;
-      byFace=false;phase='OFF';
+      byFace=camSupport;phase='OFF';
       $k('Root').classList.add('hdRoot');
       $k('Back').onclick=back;$k('Gear').onclick=settings;H('Pace').onclick=settings;
       $k('Dismiss').onclick=closeSheet;
@@ -350,7 +363,7 @@
         if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(s.idx+Math.sign(-dx));
       };
 
-      show();$k('Back').focus({preventScroll:true});restoreAlbum();
+      show();$k('Back').focus({preventScroll:true});if(!full)restoreAlbum();
     }
     function dispose(){
       endMeasure();clearInterval(loop);preload=null;
@@ -359,5 +372,6 @@
       silence();loading=null;
       if(audio){try{audio.close().catch(()=>{});}catch(_){}audio=null;}
     }
-    return {id,title,card,markup,open,pause,keyboard,dispose,endMeasure};
-  })();
+    const bow={id,title,isBow:true,card,markup,open,pause,keyboard,dispose,endMeasure};
+    return bow;
+  }
