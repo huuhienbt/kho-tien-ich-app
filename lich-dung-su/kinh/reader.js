@@ -48,12 +48,71 @@ const chant = (() => {
   const button=(id,txt,label,cls='')=>'<button type="button" id="kr'+id+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+txt+'</button>';
   /*BOWS*/
   /*VERSE*/
+  // Personal dedications are kept separate from the text and line counts of each reading.
+  const intentions={
+    'lang-nghiem':[
+      'Cúi xin mười phương chư Phật, chư Đại Bồ-tát từ bi gia hộ cho con giữ vững chánh niệm, tâm được an định, trí tuệ sáng suốt.',
+      'Nguyện mỗi khi vọng niệm khởi lên, con biết quay về với câu chú, giữ gìn giới hạnh và bền lòng tu tập.'
+    ],
+    'dai-bi':[
+      'Cúi xin Đức Quán Thế Âm Bồ-tát từ bi gia hộ cho con biết lắng nghe nỗi khổ của người, biết nói lời dịu dàng và sẵn lòng giúp đỡ.',
+      'Nguyện đem công đức trì chú này hồi hướng đến tất cả chúng sinh, cầu cho muôn loài được lìa khổ, an vui.'
+    ],
+    'tam-kinh':[
+      'Cúi xin mười phương chư Phật, chư Đại Bồ-tát từ bi gia hộ cho con từng bước thấu hiểu lời kinh, soi sáng thân tâm bằng trí tuệ Bát Nhã.',
+      'Nguyện cho con biết buông dần chấp trước, vượt qua sợ hãi và giữ lòng từ bi trước những đổi thay của cuộc đời.'
+    ],
+    'tu-bi':[
+      'Nguyện cho tất cả chúng sinh, dù mạnh hay yếu, ở gần hay xa, đều được bình an, không còn sợ hãi.',
+      'Nguyện cho con nuôi dưỡng lòng từ trong từng ý nghĩ, lời nói và việc làm. Khi có người làm con phiền lòng, nguyện con biết cảm thông, không nuôi oán giận.'
+    ],
+    'phuoc-duc':[
+      'Nguyện cho con biết hiếu kính cha mẹ, chăm lo gia đình, gần gũi bạn lành, siêng năng học hỏi và sống ngay thẳng.',
+      'Nguyện cho con luôn biết ơn những người đã nâng đỡ con. Mỗi ngày, nguyện con làm điều lành và sẻ chia với người gặp khó khăn.'
+    ],
+    'vang-sanh':[
+      'Cúi xin Đức Phật A Di Đà từ bi gia hộ cho con một lòng niệm Phật. Nguyện khi lâm chung, con được vãng sanh về cõi Tây Phương Cực Lạc.',
+      'Nguyện đem công đức trì chú này hồi hướng đến ông bà, cha mẹ nhiều đời và tất cả chúng sinh, đồng được vãng sanh Tịnh Độ.'
+    ]
+  };
+  const praying=()=>!!$k('Pledge')&&!$k('Pledge').hidden;
+  function showPrayer(){
+    const heading=$k('Heading'),intro=$k('Pledge');
+    heading.className='hdHead';
+    intro.prepend(heading);
+    $k('Reader').hidden=true;
+    intro.hidden=false;
+    const el=id=>document.getElementById('hd'+id);
+    el('Opening').hidden=false;
+    el('Paper').scrollTop=0;
+    const resume=state.index>0||state.fraction>0;
+    const label=state.done&&!paged?'Xong 1 biến':resume?'Tiếp tục tụng':'Bắt đầu tụng';
+    el('Begin').innerHTML=play+'<span>'+label+'</span>';
+    el('Begin').onclick=()=>enterReading(true);
+    el('ViewNames').onclick=()=>enterReading(false);
+    el('VowTitle').focus({preventScroll:true});
+  }
+  function enterReading(start){
+    if(!praying()||!$k('Mask').hidden)return;
+    clearPrayerNames();
+    const heading=$k('Heading');
+    heading.className='krTop';
+    $k('Countdown').before(heading);
+    $k('Pledge').hidden=true;
+    $k('Reader').hidden=false;
+    fit();
+    $k('Play').focus({preventScroll:true});
+    if(start)toggle();
+  }
   function markup(){
     const lang=verse.available();
     const modes=lang?'<div class="krSelect"><select id="krMode" aria-label="Chế độ đọc"><option value="verse">Trôi theo câu</option><option value="flow">Tự cuộn</option><option value="pages">Lật trang</option></select></div>':
       '<div class="krSegment">'+button('Auto',scrollIcon+'Tự cuộn','Tự cuộn')+button('Page',pagesIcon+'Lật trang','Lật trang')+'</div>';
-    return '<section class="krRead'+(lang?' krLang':'')+'" aria-label="Tụng kinh"><div class="krArt"><div class="krPortrait" role="img" aria-label="Đức Phật Thích Ca ngồi trên đài sen"></div>'+
-      '<div class="krTop">'+button('Back',left,'Về danh sách kinh')+'<h2>'+esc(book.title)+'</h2>'+button('Gear',gear,'Cài đặt tụng kinh')+'</div><div id="krCountdown" role="status" hidden></div></div>'+
+    const verb=book.type==='Thần chú'?'trì':'tụng';
+    return '<section class="hdPage hdPraying" id="krPledge" hidden>'+
+      prayerMarkup(verb,book.title,intentions[book.id],'Xem bài tụng')+'</section>'+
+      '<section id="krReader" class="krRead'+(lang?' krLang':'')+'" aria-label="Tụng kinh"><div class="krArt"><div class="krPortrait" role="img" aria-label="Đức Phật Thích Ca ngồi trên đài sen"></div>'+
+      '<div id="krHeading" class="krTop">'+button('Back',left,'Về danh sách kinh')+'<h2>'+esc(book.title)+'</h2>'+button('Gear',gear,'Cài đặt tụng kinh')+'</div><div id="krCountdown" role="status" hidden></div></div>'+
       '<div class="krPaper"><div class="krModes">'+button("Go",'<span></span><b>⌄</b>',"Chọn vị trí đọc")+
       modes+'</div>'+
       '<div class="krTrack"><div id="krFill"></div></div>'+
@@ -70,7 +129,7 @@ const chant = (() => {
     if($k("Total").textContent!==String(state.count))$k("Total").textContent=state.count;
   }
   function save(){
-    if(!book||book?.isBow)return;
+    if(!book||book?.isBow||praying())return;
     write(book.id,{...state,time:elapsed(),reader:verse.enabled()?'verse':paged?'pages':'flow'});
   }
   function awake(flag){
@@ -88,7 +147,7 @@ const chant = (() => {
   }
   function stop(){
     if(book?.isBow){book.pause();return;}
-    if(!book)return;
+    if(!book||praying())return;
     verse.cancel();
     if(startTime!==null){
       state.time=elapsed();startTime=null;cancelAnimationFrame(anim);awake(false);
@@ -118,6 +177,7 @@ const chant = (() => {
     drawTime();anim=requestAnimationFrame(tick);
   }
   function toggle(){
+    if(praying())return;
     if(startTime!==null||verse.waiting()){stop();return;}
     if(!paged && state.done){confirmCount();return;}
     if(verse.enabled()&&verse.prepare())return;
@@ -173,7 +233,7 @@ const chant = (() => {
     else{view.scrollTop=y;phase=view.scrollTop;position();save();}
   }
   function fit(){
-    if(!book||book?.isBow)return;
+    if(!book||book?.isBow||praying())return;
     const idx=state.index,portion=state.fraction;
     if(!verse.available()){
       $k("Auto").setAttribute("aria-pressed",String(!paged));
@@ -245,7 +305,9 @@ const chant = (() => {
   }
   function settings(){
     const intro=verse.enabled()?'Câu đang tụng nằm trong dải vàng. Chạm vào chữ để bắt đầu, tạm dừng hoặc tiếp tục. Vuốt dọc để tìm câu rồi chạm để đọc tiếp. Khi bắt đầu, máy đếm ngược 3 giây. Ở tốc độ 1×, câu 1–5 tiếng có 1,5 giây, 6–9 tiếng có 2,5 giây và từ 10 tiếng có 4 giây. Tổng thời gian đã tụng là '+fmt(elapsed()/1000)+'.':paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
-    sheet('Cài đặt tụng kinh','<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize" aria-live="polite">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>Cỡ chữ từ '+minFont+' đến '+maxFont+' px. '+intro+' Đọc hết bài, chọn <b>Xong 1 biến</b> hoặc dấu <b>+</b>, rồi bấm <b>Hoàn thành</b>.</p><p>Số biến, thời gian và vị trí đọc được lưu riêng cho từng bài trên thiết bị này. Xem lại số biến trong danh sách Kinh Phật. Dữ liệu này không tự đồng bộ giữa các thiết bị.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary'));
+    sheet('Cài đặt tụng kinh','<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize" aria-live="polite">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>Cỡ chữ từ '+minFont+' đến '+maxFont+' px. '+intro+' Đọc hết bài, chọn <b>Xong 1 biến</b> hoặc dấu <b>+</b>, rồi bấm <b>Hoàn thành</b>.</p><p>Số biến, thời gian và vị trí đọc được lưu riêng cho từng bài trên thiết bị này. Xem lại số biến trong danh sách Kinh Phật. Dữ liệu này không tự đồng bộ giữa các thiết bị.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+
+      (praying()?'':button('Pray','Đọc lời phát nguyện','Đọc lời phát nguyện','krSecondary')+
+      button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary')));
     const adjust=n=>{
       const value=limit(fontSize()+n,minFont,maxFont);
       if(n){
@@ -255,6 +317,8 @@ const chant = (() => {
       $k("Size").textContent=sizestr();$k('Down').disabled=value<=minFont;$k('Up').disabled=value>=maxFont;
     };
     adjust(0);$k('Down').onclick=()=>adjust(-1);$k('Up').onclick=()=>adjust(1);
+    if(praying())return;
+    $k('Pray').onclick=()=>{closeSheet();showPrayer();};
     $k('Home').onclick=()=>{closeSheet();verse.reset();state.done=false;locate(0);playLabel();};
     $k('Clear').onclick=()=>{
       sheet("Đặt lại buổi tụng?",'<p>Đưa thời gian, số biến và vị trí đọc của <b>'+esc(book.title)+'</b> về ban đầu. Các bài khác được giữ nguyên.</p>'+button('Reset','Đặt lại','Đặt lại','krPrimary')+button('No','Hủy','Hủy','krSecondary'));
@@ -288,7 +352,7 @@ const chant = (() => {
     $k('Fast').onclick=()=>adjustSpeed(1);$k('Slow').onclick=()=>adjustSpeed(-1);
     $k("Rate").oninput=e=>verse.enabled()?verse.setRate(+e.target.value):speedTo(e.target.value);
     view.onscroll=()=>{
-      if(!book||verse.enabled()||paged||!rows.length||startTime!==null)return;
+      if(!book||praying()||verse.enabled()||paged||!rows.length||startTime!==null)return;
       if(state.done && view.scrollTop+view.clientHeight<view.scrollHeight-2){state.done=false;playLabel();}
       position();tail=0;
     };
@@ -309,13 +373,12 @@ const chant = (() => {
     view.onwheel=e=>{if(verse.enabled()){verse.wheel(e);return;}if(!paged&&startTime!==null)stop();};
     view.addEventListener('scrollend',()=>{if(book&&!book.isBow&&!paged&&startTime===null)save()});
     if(!verse.available())speedUI();
-    fit();
-    $k('Back').focus({preventScroll:true});
+    showPrayer();
   }
   function hide(){
     if(!book)return;
     stop();cancelAnimationFrame(fitId);
-    if(book?.isBow)book.dispose();
+    if(book?.isBow)book.dispose();else clearPrayerNames();
     if(verse.available())paged=!!read("prefs").paged;
     book=null;swipe=null;rows=[];textEl=null;view=null;
     $k('Root').remove();document.body.classList.remove('chanting');
@@ -373,6 +436,7 @@ const chant = (() => {
       }
       if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return;
       if(book?.isBow){book.keyboard(e);return;}
+      if(praying())return;
       if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();return;}
       if(['ArrowLeft','PageUp','ArrowRight','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key)){
         e.preventDefault();const dir=['ArrowLeft','PageUp','ArrowUp'].includes(e.key)?-1:1;

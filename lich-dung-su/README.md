@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.1.10 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.1.11 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -22,9 +22,17 @@ Chỉ đăng gói dữ liệu công khai. Giữ riêng bộ quản trị, mật 
 
 Trang chủ nằm ở `/`, lịch trên máy tính ở `/lich.html` và thông tin cập nhật ở `/manifest.json`. Giữ nhánh lịch độc lập với nhánh main.
 
+## Lời phát nguyện trước khi tụng kinh, trì chú
+
+Trong [Kinh Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat), chọn Chú Lăng Nghiêm, Chú Đại Bi, Bát Nhã Tâm Kinh, Kinh Từ Bi, Kinh Phước Đức hoặc Chú Vãng Sanh. Mỗi bài có một lời nguyện riêng để tự đọc. Các lời nguyện được soạn thêm cho ứng dụng và đặt trước phần chính văn.
+
+- Bạn có thể tự xưng hoặc nhập tên và pháp danh. Khi rời trang phát nguyện, ứng dụng xóa cả hai ô. Đồng hồ và bộ đếm số biến giữ nguyên trong lúc bạn đọc lời nguyện.
+- Chọn **Bắt đầu tụng** để vào bài theo chế độ đang dùng. Nếu đã tụng dở, chọn **Tiếp tục tụng**. Chọn **Xem bài tụng** để xem trước mà chưa chạy đồng hồ.
+- Để trở lại trang phát nguyện khi đang tụng, mở **Cài đặt tụng kinh** ở góc trên bên phải rồi chọn **Đọc lời phát nguyện**. Ứng dụng tạm dừng và giữ vị trí đang đọc.
+
 ## Trôi theo câu
 
-Mở [Chú Lăng Nghiêm](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/lang-nghiem) rồi chạm vào chữ hoặc bấm **Bắt đầu**. Sau 3 giây, bài tụng chạy từ câu đang chọn. Chạm một lần để dừng hoặc đọc tiếp ngay. Vuốt lên để tìm câu sau, vuốt xuống để về câu trước, rồi chạm để tiếp tục. Trên máy tính có thể dùng phím cách, phím mũi tên hoặc con lăn. Bấm tên hội để đi đến một trong 554 câu.
+Mở [Chú Lăng Nghiêm](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/lang-nghiem), đọc lời phát nguyện rồi bấm **Bắt đầu tụng**. Sau 3 giây, bài tụng chạy từ câu đang chọn. Chạm một lần để dừng hoặc đọc tiếp ngay. Vuốt lên để tìm câu sau, vuốt xuống để về câu trước, rồi chạm để tiếp tục. Trên máy tính có thể dùng phím cách, phím mũi tên hoặc con lăn. Bấm tên hội để đi đến một trong 554 câu.
 
 - Hình Phật chiếm 40% và phần đọc chiếm 60% màn hình. Khi xoay ngang trên điện thoại, hình nằm bên trái. Dải vàng nằm ở 40% chiều cao khung chữ.
 - Mặc định chữ 15 px. Bấm nút điều chỉnh góc trên bên phải để tăng đến 30 px. Ứng dụng tự thu nhỏ câu quá dài nếu không đủ chỗ.

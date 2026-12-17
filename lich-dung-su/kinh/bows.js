@@ -1,4 +1,25 @@
   // One page per invocation. Scheduled turns or optional on-device face detection.
+  function prayerMarkup(action,title,paragraphs,preview){
+      return '<section id="hdOpening" aria-labelledby="hdVowTitle" hidden>'+
+        '<div id="hdPaper" tabindex="0" aria-label="Nội dung lời phát nguyện"><div class="hdPrayer">'+
+        '<div class="hdLotus" aria-hidden="true">'+lotus+'</div>'+
+        '<h1 id="hdVowTitle" tabindex="-1">Lời phát nguyện</h1>'+
+        '<p class="hdPraise">Nam-mô A Di Đà Phật</p>'+
+        '<div class="hdWho">'+
+          '<label>Đệ tử con tên là: <input id="hdLayName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="....." aria-label="Tên của con"></label>'+
+          '<label>Pháp danh: <input id="hdDharmaName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="....." aria-label="Pháp danh"></label>'+
+        '</div>'+
+        '<p>Hôm nay chí thành '+esc(action)+' <strong>'+esc(title)+'</strong>.</p>'+
+        '<div class="hdDivider" aria-hidden="true"></div>'+
+        paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')+
+        '</div></div>'+
+        '<div class="hdStartBar"><button type="button" id="hdViewNames">'+esc(preview)+'</button>'+
+        '<button type="button" id="hdBegin"></button></div></section>';
+  }
+  function clearPrayerNames(){
+    document.getElementById('hdLayName').value='';
+    document.getElementById('hdDharmaName').value='';
+  }
   let prayerToken=0;
   const source88='<p class="hdSource">Danh hiệu và hình theo <a href="https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php" target="_blank" rel="noopener noreferrer">Hiếu Giang Ni Tự ↗</a>. Trang phụ lục không tính vào lượt lễ.</p>';
   const bow=createBows('hong-danh-35','Hồng Danh Sám Hối 35 Vị Phật',35,/*NAMES*/);
@@ -42,25 +63,10 @@
     let opening=false;
     function vowMarkup(){
       const dedication=full?'88 vị Phật (Hồng Danh Bảo Sám)':'35 vị Phật (Hồng Danh Sám Hối)';
-      return '<section id="hdOpening" aria-labelledby="hdVowTitle" hidden>'+
-        '<div id="hdPaper" tabindex="0" aria-label="Nội dung lời phát nguyện"><div class="hdPrayer">'+
-        '<div class="hdLotus" aria-hidden="true">'+lotus+'</div>'+
-        '<h1 id="hdVowTitle" tabindex="-1">Lời phát nguyện</h1>'+
-        '<p class="hdPraise">Nam-mô A Di Đà Phật</p>'+
-        '<div class="hdWho">'+
-          '<label>Đệ tử con tên là: <input id="hdLayName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="....." aria-label="Tên của con"></label>'+
-          '<label>Pháp danh: <input id="hdDharmaName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="....." aria-label="Pháp danh"></label>'+
-        '</div>'+
-        '<p>Hôm nay chí thành đảnh lễ <strong>'+dedication+'</strong>.</p>'+
-        '<div class="hdDivider" aria-hidden="true"></div>'+
-        '<p>Cúi xin mười phương chư Phật, chư Đại Bồ-tát từ bi gia hộ cho đệ tử thân tâm an lạc, nghiệp chướng tiêu trừ, tội căn tiêu diệt, phước huệ tăng trưởng.</p>'+
-        '<p>Nguyện cho con được mạnh khỏe, có đủ duyên lành để tinh tấn tu tập theo lời Phật dạy.</p>'+
-        '</div></div>'+
-        '<div class="hdStartBar"><button type="button" id="hdViewNames">Xem danh hiệu</button>'+
-        '<button type="button" id="hdBegin"></button></div></section>';
-    }
-    function clearNames(){
-      H('LayName').value='';H('DharmaName').value='';
+      return prayerMarkup('đảnh lễ',dedication,[
+        'Cúi xin mười phương chư Phật, chư Đại Bồ-tát từ bi gia hộ cho đệ tử thân tâm an lạc, nghiệp chướng tiêu trừ, tội căn tiêu diệt, phước huệ tăng trưởng.',
+        'Nguyện cho con được mạnh khỏe, có đủ duyên lành để tinh tấn tu tập theo lời Phật dạy.'
+      ],'Xem danh hiệu');
     }
     function vowPage(){
       opening=true;
@@ -73,7 +79,7 @@
     }
     function enterRite(start){
       if(!opening||book!==bow||!$k('Mask').hidden)return;
-      clearNames();opening=false;
+      clearPrayerNames();opening=false;
       H('Opening').hidden=true;
       H('Opening').parentElement.classList.remove('hdPraying');
       H('Play').focus({preventScroll:true});
@@ -419,7 +425,7 @@
       show();vowPage();if(!full)restoreAlbum();
     }
     function dispose(){
-      clearNames();opening=false;endMeasure();clearInterval(loop);preload=null;
+      clearPrayerNames();opening=false;endMeasure();clearInterval(loop);preload=null;
 
       stopCamera();byFace=false;albumGeneration++;
       silence();loading=null;

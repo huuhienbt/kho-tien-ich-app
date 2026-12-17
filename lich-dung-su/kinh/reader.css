@@ -134,3 +134,7 @@ body.chanting #notice{z-index:1008;pointer-events:none}
  .krModes,.krBar,.krBottom{padding-inline:10px}.krSegment button{font-size:13px;padding-inline:8px}
 }
 @media (prefers-reduced-motion:reduce){#krRoot *{scroll-behavior:auto}}
+
+#krPledge[hidden],#krReader[hidden]{display:none!important}
+#krPledge .hdPrayer strong{white-space:nowrap}
+#krPledge .hdWho+p{text-wrap:balance}
