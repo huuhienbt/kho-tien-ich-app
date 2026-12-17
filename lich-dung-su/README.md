@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.1.9 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.1.10 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -34,11 +34,19 @@ Mở [Chú Lăng Nghiêm](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-ph
 
 ## Lễ lạy trên web
 
-Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35) hoặc [Hồng Danh Bảo Sám 88 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-88) trong **Kinh Phật**. Mỗi lần vào một trong hai bài, ứng dụng chọn **Theo khuôn mặt** nếu thiết bị hỗ trợ. Chỉ khi bấm **Bắt đầu** thì ứng dụng mới yêu cầu quyền dùng camera. Có thể chọn **Hẹn giờ** trong cài đặt, kể cả khi chưa cấp quyền.
+Mở [Hồng Danh Sám Hối 35 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-35) hoặc [Hồng Danh Bảo Sám 88 Vị Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat/hong-danh-88) trong **Kinh Phật**. Mỗi lần vào một trong hai bài, ứng dụng chọn **Theo khuôn mặt** nếu thiết bị hỗ trợ. Ứng dụng chỉ yêu cầu quyền dùng camera khi bạn bắt đầu lễ theo khuôn mặt. Có thể chọn **Hẹn giờ** trong cài đặt, kể cả khi chưa cấp quyền.
+
+### Lời phát nguyện
+
+Cả hai bài đều mở bằng lời phát nguyện để bạn tự đọc. Dòng đảnh lễ ghi đúng số vị và tên bài đã chọn. Bạn có thể tự xưng hoặc nhập tên và pháp danh. Ứng dụng xóa hai ô khi rời trang phát nguyện, không lưu tên hoặc pháp danh vào tiến độ.
+
+- Chọn **Bắt đầu lễ** khi đọc xong. Nếu còn dang dở, chọn **Tiếp tục lễ** để trở về đúng vị đã lưu. Thời gian đọc lời nguyện không tính vào thời gian lễ.
+- Chọn **Xem danh hiệu** để xem từng vị khi chưa muốn bật camera hay hẹn giờ.
+- Để đọc lại, mở **Cài đặt lễ lạy** và chọn **Đọc lời phát nguyện**. Khi lễ xong, bấm **Lạy lại** để trở về trang phát nguyện.
 
 ### Hồng Danh Bảo Sám 88 Vị Phật
 
-Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang Ni Tự, Ottawa](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Có thể bật thêm Pháp Giới Tạng Thân A Di Đà Phật trong **Thêm trang phụ lục**.
+Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang Ni Tự, Ottawa](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Bản 1.1.10 ghép lại tranh theo chữ trên hình cho vị 6 (Ma Ni Tràng Phật) và vị 9 (Ma Ni Tràng Đăng Quang Phật). Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Có thể bật thêm Pháp Giới Tạng Thân A Di Đà Phật trong **Thêm trang phụ lục**.
 
 - Mỗi trang hiển thị một vị. Bấm **Vị 01 / 88** để tìm nhanh hoặc vuốt ngang để xem từng vị. Lễ lần lượt đủ 88 vị chính sẽ ghi một lượt, kể cả khi đã chọn đọc thêm phụ lục. Nhảy đến vị cuối sẽ không tự cộng lượt.
 - Chọn **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe máy đọc rồi ngân một tiếng chuông. Nếu đã lạy trong lúc máy đọc, ứng dụng chờ chuông ngân hết trước khi chuyển sang vị kế tiếp.
@@ -48,7 +56,7 @@ Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang 
 
 - Bật **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe một tiếng chuông từ tệp MP3 tích hợp khi máy đọc xong mỗi danh hiệu. Bản ghi dài khoảng 4,15 giây. Khi hẹn giờ, thời gian lạy bắt đầu sau phần đọc. Nếu tự đọc hoặc máy thiếu giọng Việt, chuông vang khi hết giờ của từng vị hoặc khi camera ghi nhận một lạy. Không có chuông phụ lúc hết bài.
 - **Hẹn giờ** mặc định 15 giây mỗi vị, chỉnh được từ 5 đến 60 giây. Có thể đo thời gian một lạy. Các trang phụ lục tùy chọn không cộng vào số lượt.
-- **Theo khuôn mặt** dùng camera trước hoặc webcam. Bấm **Bắt đầu** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
+- **Theo khuôn mặt** dùng camera trước hoặc webcam. Bấm **Bắt đầu lễ** hoặc **Tiếp tục lễ** và cho phép dùng camera. Đặt camera ngang tầm mặt, đủ sáng, chỉ một người trong khung hình. Chờ **Sẵn sàng lạy** rồi hãy cúi. Máy cần thấy một mặt trong 0,9 giây, khuất ít nhất 1,2 giây và thấy lại một mặt trong 0,7 giây trước khi chuyển. Quay đi lâu có thể bị tính nhầm. Nếu cúi mà máy vẫn thấy mặt, chỉnh góc camera hoặc dùng hẹn giờ.
 - Bấm **Tạm dừng**, mở cài đặt, chuyển sang thẻ trình duyệt khác hoặc rời bài để tắt camera. Nhịp, vị trí, thời gian và lượt hoàn tất lưu theo trình duyệt.
 - Riêng bài 35 vị trên web dùng một hình minh họa chung. Nếu có gói JSON chứa bộ ảnh và lời lễ riêng, chọn **Mở gói ảnh và lời lễ** trong cài đặt. Gói lưu trong IndexedDB của trình duyệt. Chọn **Dùng lại ảnh chung** để gỡ. Không tải gói cá nhân lên kho mã nguồn.
 - Cần mở bản web qua HTTPS để dùng camera. Tệp HTML tải riêng vẫn có chế độ hẹn giờ. Camera dùng một Web Worker cùng tên miền, chỉ tải khi bắt đầu chế độ khuôn mặt. Ảnh từ camera chỉ được xử lý trong bộ nhớ máy, không lưu và không gửi qua mạng. Không nhận diện danh tính hay thu âm.

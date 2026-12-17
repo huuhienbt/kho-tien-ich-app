@@ -138,3 +138,51 @@
 #krSheet .hdSource{font-size:14px;line-height:1.6}
 @media(max-height:650px){.hdBaoSam .hdCall{padding-block:6px 8px}}
 @media(min-aspect-ratio:6/5) and (min-width:520px){.hdBaoSam #hdImage{width:96%;height:96%;top:2%;box-shadow:none}}
+
+/* Lời phát nguyện */
+.hdPage.hdPraying{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+.hdPraying .hdBody,.hdPraying .hdControls,#hdOpening[hidden]{display:none!important}
+#hdOpening{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;background:radial-gradient(ellipse at center,#fffefa 25%,#fff7e6 90%);color:#392d21}
+#hdPaper{overflow:auto;overscroll-behavior:contain;min-height:0;display:flex;flex-direction:column;scroll-padding-block:12px}
+.hdPrayer{margin:auto;width:min(100%,690px);box-sizing:border-box;padding:clamp(17px,3.2vh,36px) clamp(20px,6vw,42px);font:normal clamp(20px,2.6vh,25px)/1.47 Georgia,"Times New Roman",serif}
+.hdPrayer p{margin:0;padding:0;text-align:left;color:inherit;font:inherit}
+.hdPrayer strong{color:#104c44;font-weight:bold}
+.hdPrayer p+p{margin-top:.6em}
+.hdPrayer #hdVowTitle{margin:4px 0 0;outline:none;font:700 1.47em/1.2 Georgia,"Times New Roman",serif;text-align:center;letter-spacing:0;color:#104c44}
+.hdPrayer .hdPraise{font-size:1.11em;font-weight:600;text-align:center;color:#874819;margin:.32em 0 .73em}
+.hdLotus,.hdDivider{display:flex;align-items:center;justify-content:center;gap:12px;color:#b17d2f}
+.hdLotus svg{width:39px;height:35px;stroke-width:1.25}
+.hdLotus:before,.hdLotus:after{content:'';width:65px;height:1px;background:linear-gradient(90deg,transparent,#caa86b)}
+.hdLotus:after{transform:rotate(180deg)}
+.hdDivider{height:1px;background:linear-gradient(to right,transparent,#d8ba80 35% 65%,transparent);width:68%;margin:.85em auto}
+.hdDivider:after{content:'';width:6px;height:6px;border:1px solid #b48840;background:#fffaf0;transform:rotate(45deg);box-shadow:0 0 0 4px #fffaf0}
+.hdWho{display:grid;gap:3px;margin:0 0 .54em}
+.hdWho label{display:flex;align-items:baseline;gap:.38em;white-space:nowrap;color:inherit;font:inherit}
+.hdWho input{box-sizing:border-box;width:0;min-width:0;flex:1;padding:0 3px 1px;margin:0;font:inherit;line-height:1.4;height:1.58em;color:#104c44;background:transparent;border:0;border-bottom:1px dotted #b6975c;border-radius:0}
+.hdWho input:focus{outline:none;border-bottom:2px solid #166358;background:#fffdf8}
+.hdWho input::placeholder{color:#856638;letter-spacing:.18em}
+.hdStartBar{display:flex;align-items:center;justify-content:center;gap:10px;background:#fffef9;border-top:1px solid #e7d7b9;padding:12px 16px calc(13px + env(safe-area-inset-bottom,0px))}
+.hdStartBar button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;border-radius:28px;padding:6px 8px;flex:1;max-width:226px;font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap}
+#hdViewNames{border:1px solid #cfc3a9;color:#194e45;background:#fffdf7}
+#hdBegin{flex:1.2;color:white;background:#106056;box-shadow:0 2px 8px #0c332f20}
+#hdBegin svg{width:18px;height:18px}
+@media(max-height:740px),(max-width:360px){
+ .hdPrayer{font-size:18.5px;line-height:1.4;padding:15px 20px 18px}
+ .hdLotus svg{height:26px;width:32px}
+ .hdStartBar{padding:8px 10px calc(9px + env(safe-area-inset-bottom,0px));gap:7px}
+ .hdStartBar button{font-size:14px;min-height:44px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .hdPrayer{max-width:820px;padding:8px 26px;font-size:18px;line-height:1.34}
+ .hdLotus{display:none}
+ .hdPrayer .hdPraise{margin:.24em 0 .39em}
+ .hdDivider{margin:.66em auto}
+ .hdWho{grid-template-columns:1fr 1fr;gap:1em}
+}
+@media(max-height:630px) and (orientation:portrait){
+ .hdPrayer{padding:10px 16px;font-size:17px;line-height:1.35}
+ .hdPrayer .hdPraise{margin:.2em 0 .45em}
+ .hdLotus svg{height:21px}
+ .hdDivider{margin:.7em auto}
+ .hdWho{gap:0}
+}

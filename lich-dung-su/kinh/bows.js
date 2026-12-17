@@ -7,7 +7,9 @@
     const full=count===88;
     const standard=names.map((name,i)=>({page:i+1,name,place:'Nam Mô',vow:''}));
     let pages=standard;
-    const artAt=i=>full?'./bao-sam/'+String(i+1).padStart(3,'0')+'.webp':
+    // The source gallery reverses the inscriptions on 006 (燈光) and 009.
+    const portraitNumber=i=>i===5?9:i===8?6:i+1;
+    const artAt=i=>full?'./bao-sam/'+String(portraitNumber(i)).padStart(3,'0')+'.webp':
       pages[i].art?'data:image/webp;base64,'+pages[i].art:'';
     const H=k=>document.getElementById("hd"+k);
     const clockIcon=svg('<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6M12 2v3"/>');
@@ -36,9 +38,54 @@
       const hint=o.finished?'Đã hết bài':o.idx||o.used?'Tiếp tục · '+label(o.idx):(camSupport?'Theo khuôn mặt':'Hẹn giờ');
       return '<button class="krCard hdCard" data-chant="'+id+'"><i>'+lotus+'</i><span><strong>'+title+'</strong><small>'+hint+' · '+(o.total?o.total+' lượt':count+' vị')+'</small></span>'+right+'</button>';
     }
+    // This page precedes the numbered portraits. It has no timer, speech or camera.
+    let opening=false;
+    function vowMarkup(){
+      const dedication=full?'88 vị Phật (Hồng Danh Bảo Sám)':'35 vị Phật (Hồng Danh Sám Hối)';
+      return '<section id="hdOpening" aria-labelledby="hdVowTitle" hidden>'+
+        '<div id="hdPaper" tabindex="0" aria-label="Nội dung lời phát nguyện"><div class="hdPrayer">'+
+        '<div class="hdLotus" aria-hidden="true">'+lotus+'</div>'+
+        '<h1 id="hdVowTitle" tabindex="-1">Lời phát nguyện</h1>'+
+        '<p class="hdPraise">Nam-mô A Di Đà Phật</p>'+
+        '<div class="hdWho">'+
+          '<label>Đệ tử con tên là: <input id="hdLayName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="....." aria-label="Tên của con"></label>'+
+          '<label>Pháp danh: <input id="hdDharmaName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="....." aria-label="Pháp danh"></label>'+
+        '</div>'+
+        '<p>Hôm nay chí thành đảnh lễ <strong>'+dedication+'</strong>.</p>'+
+        '<div class="hdDivider" aria-hidden="true"></div>'+
+        '<p>Cúi xin mười phương chư Phật, chư Đại Bồ-tát từ bi gia hộ cho đệ tử thân tâm an lạc, nghiệp chướng tiêu trừ, tội căn tiêu diệt, phước huệ tăng trưởng.</p>'+
+        '<p>Nguyện cho con được mạnh khỏe, có đủ duyên lành để tinh tấn tu tập theo lời Phật dạy.</p>'+
+        '</div></div>'+
+        '<div class="hdStartBar"><button type="button" id="hdViewNames">Xem danh hiệu</button>'+
+        '<button type="button" id="hdBegin"></button></div></section>';
+    }
+    function clearNames(){
+      H('LayName').value='';H('DharmaName').value='';
+    }
+    function vowPage(){
+      opening=true;
+      H('Opening').hidden=false;
+      H('Opening').parentElement.classList.add('hdPraying');
+      H('Paper').scrollTop=0;
+      const resume=!s.finished&&(s.idx>0||s.used||s.cued);
+      H('Begin').innerHTML=play+'<span>'+(resume?'Tiếp tục lễ':'Bắt đầu lễ')+'</span>';
+      H('VowTitle').focus({preventScroll:true});
+    }
+    function enterRite(start){
+      if(!opening||book!==bow||!$k('Mask').hidden)return;
+      clearNames();opening=false;
+      H('Opening').hidden=true;
+      H('Opening').parentElement.classList.remove('hdPraying');
+      H('Play').focus({preventScroll:true});
+      if(start){
+        if(s.finished)restart();
+        toggle();
+      }
+    }
     function markup(){
       return '<section class="hdPage'+(full?' hdBaoSam':'')+'" aria-label="'+title+'">'+
         '<header class="hdHead">'+button('Back',left,'Về danh sách kinh')+'<h2>'+(full?'Hồng Danh Bảo Sám':'Hồng Danh Sám Hối')+'</h2>'+button('Gear',gear,'Cài đặt lễ lạy')+'</header>'+
+        vowMarkup()+
         '<div class="hdBody" id="hdBody"><div class="hdArt"><div class="hdHalo"></div><img id="hdImage" alt="" draggable="false"></div>'+
         '<div class="hdCall"><button id="hdIndex" aria-label="Chọn vị Phật">'+listIcon+'<span id="hdPage"></span></button>'+
         '<div aria-live="polite" aria-atomic="true"><div id="hdPlace"></div><h1 id="hdName"></h1></div>'+
@@ -247,9 +294,10 @@
       s.idx=0;s.covered=0;s.used=0;s.cued=false;s.finished=false;show();saveProgress();
     }
     function toggle(){
+      if(opening)return;
+      if(s.finished){vowPage();return;}
       if(isPlaying()){pause();return;}
       if(byFace&&!camSupport){settings();return;}
-      if(s.finished)restart();
       prepareBell();prepareVoice();voiceError=false;
       prep=byFace||s.used||s.cued?0:3000;
       startTime=mark=saveAt=performance.now();awake(true);controls();
@@ -288,7 +336,8 @@
         (full?toggleRow('extras','Thêm trang phụ lục','Pháp Giới Tạng Thân A Di Đà Phật, sau 88 vị.'):
           toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.'))+
         '<p id="hdEstimate"></p><p id="hdHow">Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
-        button('Apply','Xong','Xong','krPrimary')+button('Again','Về vị đầu tiên','Về vị đầu tiên','krSecondary')+
+        button('Apply','Xong','Xong','krPrimary')+
+        (opening?'':button('Pray','Đọc lời phát nguyện','Đọc lời phát nguyện','krSecondary'))+button('Again','Về vị đầu tiên','Về vị đầu tiên','krSecondary')+
         (full?source88:albumOptions()));
       if(!full)bindAlbum();
       const refresh=()=>{
@@ -336,10 +385,12 @@
         refresh();
       };
       $k('Apply').onclick=()=>{if(measuring!==null)pace(Math.ceil((performance.now()-measuring)/1000));closeSheet();};
-      $k('Again').onclick=()=>{closeSheet();restart();};
+      if(!opening)$k('Pray').onclick=()=>{closeSheet();vowPage();};
+      $k('Again').onclick=()=>{closeSheet();restart();if(opening)vowPage();};
       refresh();
     }
     function keyboard(e){
+      if(opening)return;
       const keys={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1};
       if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();}
       else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:max()-1);}
@@ -352,6 +403,8 @@
       $k('Back').onclick=back;$k('Gear').onclick=settings;H('Pace').onclick=settings;
       $k('Dismiss').onclick=closeSheet;
       $k('Mask').onclick=e=>{if(e.target===$k('Mask'))closeSheet();};
+      H('Begin').onclick=()=>enterRite(true);
+      H('ViewNames').onclick=()=>enterRite(false);
       H('Play').onclick=toggle;H('Index').onclick=choose;
       H('Prev').onclick=()=>go(s.idx-1);H('Next').onclick=()=>go(s.idx+1);
       let point=null;
@@ -363,10 +416,10 @@
         if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(s.idx+Math.sign(-dx));
       };
 
-      show();$k('Back').focus({preventScroll:true});if(!full)restoreAlbum();
+      show();vowPage();if(!full)restoreAlbum();
     }
     function dispose(){
-      endMeasure();clearInterval(loop);preload=null;
+      clearNames();opening=false;endMeasure();clearInterval(loop);preload=null;
 
       stopCamera();byFace=false;albumGeneration++;
       silence();loading=null;

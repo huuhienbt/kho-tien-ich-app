@@ -34,7 +34,7 @@ def embed(src):
     edit("connect-src 'none';", "connect-src 'none'; worker-src 'self'; media-src 'self' blob:;")
     css+='\n'+(D/'bows.css').read_text(encoding='utf-8')
     edit('</style>',css+'\n</style>')
-    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.1.9').replace('Phiên bản 1.1.2','Phiên bản 1.1.9')
+    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.1.10').replace('Phiên bản 1.1.2','Phiên bản 1.1.10')
     edit('"Vận hạn", "Xây nhà"','"Vận hạn", "Kinh Phật"')
     pat=r"'<path d=\"M2 15L16 3l14 12[^\n]+"
     src,n=re.subn(pat,"""'<path d="M16 24C6 17 15 6 16 5c1 1 10 12 0 19ZM16 25C7 25 4 19 3 11c4 1 7 3 9 6M16 25c9 0 12-6 13-14-4 1-7 3-9 6M3 24c6 6 20 6 26 0"/>',""",src)
