@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import zipfile
 import zlib
-from kinh.embed import embed, camera_worker
+from kinh.embed import embed, camera_worker, portraits as album_files
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "packages"
@@ -90,7 +90,7 @@ def build():
         # Only allow removal of a previous build's known generated assets.
         def portraits(d):
             return (d.name=='bao-sam' and d.is_dir() and not d.is_symlink()
-                    and all(f.is_file() and re.fullmatch(r'(?:0[0-8][0-9]|090)\.webp',f.name) for f in d.iterdir()))
+                    and all(f.is_file() and re.fullmatch(r'(?:0[0-8][0-9]|090)\.(?:webp|jpg|png)',f.name) for f in d.iterdir()))
         require(not OUT.is_symlink() and all(portraits(e) or e.is_file() and re.fullmatch(
             r"(index\.html|lich\.html|404\.html|manifest\.json|data-\d+\.zip|_headers|giay-phep\.txt|le-lay-116\.js)", e.name)
             for e in OUT.iterdir()), "Unexpected public directory")
@@ -98,10 +98,9 @@ def build():
     OUT.mkdir()
     (OUT/"bao-sam").mkdir()
     # Keep the 90 portraits separate so opening the calendar never fetches the whole album.
-    for index in range(1,91):
-        name=f"{index:03d}.webp"
+    for name in album_files():
         image=(HERE/"kinh"/"bao-sam"/name).read_bytes()
-        require(image[:4]==b"RIFF" and image[8:12]==b"WEBP" and 1024 < len(image)<500000,name)
+        require(1024 < len(image) < LIMIT,name)
         (OUT/"bao-sam"/name).write_bytes(image)
     (OUT / f"data-{rev}.zip").write_bytes(data)
     (OUT / "manifest.json").write_bytes(raw)

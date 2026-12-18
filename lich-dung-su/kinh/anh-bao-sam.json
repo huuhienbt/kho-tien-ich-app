@@ -1,0 +1,722 @@
+[
+  {
+    "page": 1,
+    "name": "Phổ Quang Phật",
+    "image": "001.jpg",
+    "sha256": "7f225c4f31b81b38ae10496962fcbac2799b27ceed7a214fe499891c85f20f60",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 2,
+    "name": "Phổ Minh Phật",
+    "image": "002.jpg",
+    "sha256": "21596b9757448c98b154fbcc757aac7b06babb8ee0b5fafdaf3c8fb66ccc0384",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 3,
+    "name": "Phổ Tịnh Phật",
+    "image": "003.jpg",
+    "sha256": "51979f49d3f6200aa17f566d3df215f787e8831cb1d5fd3793dfb4e59b2bb1e6",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 4,
+    "name": "Đa Ma La Bạt Chiên Đàn Hương Phật",
+    "image": "004.jpg",
+    "sha256": "55da6d79bdfd4de20d73e3b064bde954c9c743a7071a2555b4e47b340772e1c4",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 5,
+    "name": "Chiên Đàn Quang Phật",
+    "image": "005.jpg",
+    "sha256": "290e862f16666a379e4ecd6a3fdd0ee01969882768e90d3358e27e4a1931087a",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 6,
+    "name": "Ma Ni Tràng Phật",
+    "image": "006.jpg",
+    "sha256": "d1cabc676c1603459cefa6f1203056c7adc82a5d0fcb3661b314d8111c728b36",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 7,
+    "name": "Hoan Hỉ Tạng Ma Ni Bảo Tích Phật",
+    "image": "007.jpg",
+    "sha256": "052ca2e5b84be056bc27a26dc11e0cfe72680fbb5198e06dbb9a5b486f8bc448",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 8,
+    "name": "Nhất Thiết Thế Gian Nhạo Kiến Thượng Đại Tinh Tấn Phật",
+    "image": "008.jpg",
+    "sha256": "86f898ecb192729526a07412d78537f182c4d91cdec7829737ed8775a4b94dfc",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 9,
+    "name": "Ma Ni Tràng Đăng Quang Phật",
+    "image": "009.jpg",
+    "sha256": "da5a50209eb4897fbf87348fd2de07ed6a554fe4eb51a3743da1cff725c8df25",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 10,
+    "name": "Huệ Cự Chiếu Phật",
+    "image": "010.jpg",
+    "sha256": "9894d30e7226bffd4c87548fc669c8c32a21c69ba6423e68e28ef36e2e962505",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 11,
+    "name": "Hải Đức Quang Minh Phật",
+    "image": "011.jpg",
+    "sha256": "55277a6e567ce2203d635adc42ffe96820ac78223cd1db6bfee1231c04a20efe",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 12,
+    "name": "Kim Cương Lao Cường Phổ Tán Kim Quang Phật",
+    "image": "012.jpg",
+    "sha256": "44766986aa728064b883f593676ddcf2570aeb23af883ec814a9cee3a884a802",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 13,
+    "name": "Đại Cường Tinh Tấn Dũng Mãnh Phật",
+    "image": "013.jpg",
+    "sha256": "e4f857863beb57c4dade4043e08394894df5ba4d9f00c7ef4122a6f69628e183",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 14,
+    "name": "Đại Bi Quang Phật",
+    "image": "014.jpg",
+    "sha256": "860a14b49159d380d0cba1f6167ed3120c1a15a8b5061a32c24140a49cc0968d",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 15,
+    "name": "Từ Lực Vương Phật",
+    "image": "015.jpg",
+    "sha256": "f62bfb700da0eeeaab6e7ecee2afec57533b8330d76661b4d5287bc108bff5b7",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 16,
+    "name": "Từ Tạng Phật",
+    "image": "016.jpg",
+    "sha256": "94256e8bfff7dcbd8f0ff6705376376fe5eab9c922f591d40eb03a8d2baa37d6",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 17,
+    "name": "Chiên Đàn Khốt Trang Nghiêm Thắng Phật",
+    "image": "017.jpg",
+    "sha256": "cb4a56722fa023c9ffc449fe86674cbfbf968e17efda7152dbe16744062e91a4",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 18,
+    "name": "Hiền Thiện Thủ Phật",
+    "image": "018.jpg",
+    "sha256": "69e24eed7300aa91d95dfaf6e2176d4dc2dcdc60f2b5741fce1297b82c0e7989",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 19,
+    "name": "Thiện Ý Phật",
+    "image": "019.jpg",
+    "sha256": "ca7f66ccf9adfad4215ee2f874c55ab60406829788a82b6b846bbc1e1a962442",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 20,
+    "name": "Quảng Trang Nghiêm Vương Phật",
+    "image": "020.jpg",
+    "sha256": "14b40ad15c46f1b9a636c37fc7f732e813207b67750bc944a40150f65afcd9d8",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 21,
+    "name": "Kim Hoa Quang Phật",
+    "image": "021.jpg",
+    "sha256": "0896c84a423c5ccadd9e71fbbab4770c3458e100677290f8a6c5bcdd5da5b5c4",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 22,
+    "name": "Bảo Cái Chiếu Không Tự Tại Lực Vương Phật",
+    "image": "022.jpg",
+    "sha256": "9ab53a4c35c917f4816497405b9ba02f2a18747a2d110927d99b6e577ab6a340",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 23,
+    "name": "Hư Không Bảo Hoa Quang Phật",
+    "image": "023.jpg",
+    "sha256": "58d8dc25522dfb72557c5c62d762a6860d586a2de37d5e18a098f45d25a86eca",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 24,
+    "name": "Lưu Ly Trang Nghiêm Vương Phật",
+    "image": "024.jpg",
+    "sha256": "30db0510e4907166c9f1629d65b08cc86e3befde7a30b671ce1ab732b7323741",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 25,
+    "name": "Phổ Hiện Sắc Thân Quang Phật",
+    "image": "025.jpg",
+    "sha256": "f61b94d3ecd85d146d2ea3667d981567b4ae36bf67c1745717f86a6258eb8ca0",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 26,
+    "name": "Bất Động Trí Quang Phật",
+    "image": "026.jpg",
+    "sha256": "9f45f82c90971cc30d8d34af3a0efa440b469eec54c5cf6ae09fcf4aeca414c4",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 27,
+    "name": "Hàng Phục Chúng Ma Vương Phật",
+    "image": "027.jpg",
+    "sha256": "68b4472f1ae089ce497255ae45e170da330be86ddd733bddc2b56189c3494ffb",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 28,
+    "name": "Tài Quang Minh Phật",
+    "image": "028.jpg",
+    "sha256": "a2ce87dcefcca547b4a2c3ac8687adcd067fab06f8a9fa7cfac74f76bb4bfdf3",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 29,
+    "name": "Trí Huệ Thắng Phật",
+    "image": "029.jpg",
+    "sha256": "7530223816eac734a4e098289678d9ad4ea6d4229bc03021e5706d4d7dc53522",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 30,
+    "name": "Di Lặc Tiên Quang Phật",
+    "image": "030.jpg",
+    "sha256": "32481fcf6f728408b34148fccaefe94d87b4330394f5d123d10476da2429ef5d",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 31,
+    "name": "Thiện Tịch Nguyệt Âm Diệu Tôn Trí Vương Phật",
+    "image": "031.jpg",
+    "sha256": "ceaa5f1b198542239f33e5722d87be090a7b94b0d9bad6d61174a78313dadb24",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 32,
+    "name": "Thế Tịnh Quang Phật",
+    "image": "032.jpg",
+    "sha256": "e016152d29ce90e8a07611c2b49020aada69dede63b31b08c357ffddbc0a787b",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 33,
+    "name": "Long Chủng Thượng Tôn Vương Phật",
+    "image": "033.jpg",
+    "sha256": "fee51069669a3e0048145b1d05dca9b85deaaf2668130a8b8e328ac063ad6f52",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 34,
+    "name": "Nhật Nguyệt Quang Phật",
+    "image": "034.jpg",
+    "sha256": "060b22b52f707f3028fcaf0c2ed01c9622d8d29e63c6a82b227d49d32f119b67",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 35,
+    "name": "Nhật Nguyệt Châu Quang Phật",
+    "image": "035.jpg",
+    "sha256": "51288d33e38e71accf8338fa7fc102bb772a1db5bde9417d759f40fe6616d7e6",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 36,
+    "name": "Huệ Tràng Thắng Vương Phật",
+    "image": "036.jpg",
+    "sha256": "77c75b63ab18b2e7c781742993abda1d0cea745d9fedce829ace951b472440d9",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 37,
+    "name": "Sư Tử Hống Tự Tại Lực Vương Phật",
+    "image": "037.jpg",
+    "sha256": "a318f543ba3247b75a365d2d82bb625db31e43771a2bf17aad7500de77aa14d5",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 38,
+    "name": "Diệu Âm Thắng Phật",
+    "image": "038.jpg",
+    "sha256": "6299b9181ceac76a819a266eccf0b9375e691fd94bf239cfd54d1134b2f28cb8",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 39,
+    "name": "Thường Quang Tràng Phật",
+    "image": "039.jpg",
+    "sha256": "0f92d77ab41e26c3f24d5846f6b41ec998fd77c231fa0213f7c85011bbddce4d",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 40,
+    "name": "Quan Thế Đăng Phật",
+    "image": "040.jpg",
+    "sha256": "00184197c9a7f5044e0b18f4e327accfde5042c36f4dad12c97eda2aeaac3151",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 41,
+    "name": "Huệ Oai Đăng Vương Phật",
+    "image": "041.jpg",
+    "sha256": "d263b296dab0270d7b6a0c0810e0718e191a8b985d0256a93cd725bc18047a03",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 42,
+    "name": "Pháp Thắng Vương Phật",
+    "image": "042.jpg",
+    "sha256": "0a997d5706ed59f470043e162c9b4116b5e4f2174daef38493f902bd8dac8b20",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 43,
+    "name": "Tu Di Quang Phật",
+    "image": "043.jpg",
+    "sha256": "ebde465a4eda7b4d8d54e91652123dd7423f9e0747009512b5318cd0bd27a166",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 44,
+    "name": "Tu Ma Na Hoa Quang Phật",
+    "image": "044.jpg",
+    "sha256": "8299cc5aa664869c18b37b907d22cdda98539ac1575b3f838f303bfe5e66dd65",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 45,
+    "name": "Ưu Đàm Bát La Hoa Thù Thắng Vương Phật",
+    "image": "045.jpg",
+    "sha256": "27098bcc83121a264f824516f902d69f2a8e371d3ce1ea3539d9354c683a83f1",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 46,
+    "name": "Đại Huệ Lực Vương Phật",
+    "image": "046.jpg",
+    "sha256": "10fb63aa1f35b01062f7cc1c5820db3cef77b6a195811c1fc3f9abbdedd32604",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 47,
+    "name": "A Súc Tỳ Hoan Hỉ Quang Phật",
+    "image": "047.jpg",
+    "sha256": "efc63d1bab589061d3489132b77f72f27e763ef13fe8825b72c273542e8538fa",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 48,
+    "name": "Vô Lượng Âm Thanh Vương Phật",
+    "image": "048.jpg",
+    "sha256": "46090acc0387b39f33eca163b46798619edcfb4723510046329409b2b7679624",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 49,
+    "name": "Tài Quang Phật",
+    "image": "049.jpg",
+    "sha256": "3b79932ca01824408e1c15988461d763be8bf04d68b5e202f98c65663677567f",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 50,
+    "name": "Kim Hải Quang Phật",
+    "image": "050.jpg",
+    "sha256": "e98da097d9cab862defbb325035ebc81a1f901bfae9a9942bfabed210680c4b3",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 51,
+    "name": "Sơn Hải Huệ Tự Tại Thông Vương Phật",
+    "image": "051.jpg",
+    "sha256": "ed0a58ba60240826c5675f7395b0a54b585d6d0df270ad89e2b43d86d8686049",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 52,
+    "name": "Đại Thông Quang Phật",
+    "image": "052.jpg",
+    "sha256": "19b712bfec39a570f7ff68f8d07d0f0775a42a7659ba51755936c8b0fe7f66b9",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 53,
+    "name": "Nhất Thiết Pháp Tràng Mãn Vương Phật",
+    "image": "053.jpg",
+    "sha256": "6c544615bca10003f51b20250771026577b3afb71535a178ccbf6c1434c313e3",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 54,
+    "name": "Thích Ca Mâu Ni Phật",
+    "image": "054.jpg",
+    "sha256": "651ed8770ce969991929531bee6bdb2cb4108ab620596459b44650c8ded33879",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 55,
+    "name": "Kim Cương Bất Hoại Phật",
+    "image": "055.jpg",
+    "sha256": "53eed82cc49bafa87b4b8599d857c75c0046a18d8f6bf3ff53935f35066a7387",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 56,
+    "name": "Bảo Quang Phật",
+    "image": "056.jpg",
+    "sha256": "5a3a2895fc5854b6fdfe9c3b3d326ac9a66c67512061050e5e2bdaa977896803",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 57,
+    "name": "Long Tôn Vương Phật",
+    "image": "057.jpg",
+    "sha256": "5333b6b82e156d1ee9af5b7a3d3a53fc508327010e136363c9c857401b9441f6",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 58,
+    "name": "Tinh Tấn Quân Phật",
+    "image": "058.jpg",
+    "sha256": "0a0bdfa98d266455de0afd20848b7f5ff96d934cf60b8c5e08301430660e704a",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 59,
+    "name": "Tinh Tấn Hỉ Phật",
+    "image": "059.jpg",
+    "sha256": "75e27b5f8f84a23673e9b0d809af568e5e1a058995f5c4bdecacb0351a645d2a",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 60,
+    "name": "Bảo Hoả Phật",
+    "image": "060.jpg",
+    "sha256": "7224fa37077010df67678fdeba64c279b26dea33d91cc79e459fae1afdf33c70",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 61,
+    "name": "Bảo Nguyệt Quang Phật",
+    "image": "061.jpg",
+    "sha256": "8a04b21ea07780ea166e0f644b444d90773b194ef9db05ff45a254ed81f21c9c",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 62,
+    "name": "Hiện Vô Ngu Phật",
+    "image": "062.jpg",
+    "sha256": "4caf2d73b7194f1db82de809401ee4e894c8599c2ee54b02877bbdf989b667dc",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 63,
+    "name": "Bảo Nguyệt Phật",
+    "image": "063.jpg",
+    "sha256": "7ce14a302231466384765919954951899c7e266b296aec9312825e1d6237001e",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 64,
+    "name": "Vô Cấu Phật",
+    "image": "064.jpg",
+    "sha256": "be9763b9001433a2b6cd628d33a0140b531539bd3c27012ba00113af5795c02c",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 65,
+    "name": "Ly Cấu Phật",
+    "image": "065.jpg",
+    "sha256": "118401e6fc2103733eaf508816f5d29a9bdc5e6e94858bc81e4e4fb76e4e5e13",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 66,
+    "name": "Dũng Thí Phật",
+    "image": "066.jpg",
+    "sha256": "bb541a43ba15b80173baab0a305ae7814edd09e53ea19a7a9f38636e3793bc0f",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 67,
+    "name": "Thanh Tịnh Phật",
+    "image": "067.jpg",
+    "sha256": "4885fdd2458cc496cca7be12645892d8343b6c3ffe87f6f6f64d1f4820d9bbb7",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 68,
+    "name": "Thanh Tịnh Thí Phật",
+    "image": "068.jpg",
+    "sha256": "334a93ea1328716d82760299292ea528472750e067c1a460830dfd56b4a1c815",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 69,
+    "name": "Ta Lưu Na Phật",
+    "image": "069.jpg",
+    "sha256": "5053a32281c2ce06bfb23f74275245b9cf53879227c458472633cb489fc1f2ae",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 70,
+    "name": "Thuỷ Thiên Phật",
+    "image": "070.jpg",
+    "sha256": "afe43bcbd5e3710de766d684c3c136aaf52b8a032fd6c921b80a89dfcd6af3a0",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 71,
+    "name": "Kiên Đức Phật",
+    "image": "071.jpg",
+    "sha256": "1429214f0b48702fa38ec7249667fe7f225795d77524dfa316bb6def70af1b40",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 72,
+    "name": "Chiên Đàn Công Đức Phật",
+    "image": "072.jpg",
+    "sha256": "5a8c8fa8e73ef6aac34b91a76cd593337e945d4123e709ddba0e8316f930034b",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 73,
+    "name": "Vô Lượng Cúc Quang Phật",
+    "image": "073.jpg",
+    "sha256": "0390fca29b5dcd0edeb2ed402c06c185daa2f9d8fdbfdd084017f4082a5d34bb",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 74,
+    "name": "Quang Đức Phật",
+    "image": "074.jpg",
+    "sha256": "c002490029e8ebc00c304ee7cb8ec8d5ebb57ecdd70d456a01f8195f64bad578",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 75,
+    "name": "Vô Ưu Đức Phật",
+    "image": "075.jpg",
+    "sha256": "34107322e8bec5a7533b58109138f5965a294cb72a39a6360cfc2f01920bbb56",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 76,
+    "name": "Na La Diên Phật",
+    "image": "076.jpg",
+    "sha256": "abcb70dc477ff29734b631281a1fa671b5f844b2fe7e6cca6bf21eb7b0ec0544",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 77,
+    "name": "Công Đức Hoa Phật",
+    "image": "077.jpg",
+    "sha256": "a1c3af193c770196648a61c7de6305e49644ba2449dbc55df30b4ff866075ea9",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 78,
+    "name": "Liên Hoa Quang Du Hí Thần Thông Phật",
+    "image": "078.jpg",
+    "sha256": "5f251fc10ed8459b8f02d5a455d72146a400c52d8ed22825538f80cd54338c5e",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 79,
+    "name": "Tài Công Đức Phật",
+    "image": "079.jpg",
+    "sha256": "734f97c33cfb78376cdd0c762ceb48f58b3783027a8197c4131445e8eba24208",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 80,
+    "name": "Đức Niệm Phật",
+    "image": "080.jpg",
+    "sha256": "225c477abb899e05418f97b54e6dcd4e1cc8b11d00d89d66ebd9ce3fd6e13053",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 81,
+    "name": "Thiện Danh Xưng Công Đức Phật",
+    "image": "081.jpg",
+    "sha256": "bfd516eeb5d18ecb5875cb21cd938e2487af1773aed0269c45cb1c2f8a3c1126",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 82,
+    "name": "Hồng Diệm Đế Tràng Vương Phật",
+    "image": "082.jpg",
+    "sha256": "b5e68d93199fb3927fdb29abc2cf471588504e26e07ca738836ad3cfb2f07a4b",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 83,
+    "name": "Thiện Du Bộ Công Đức Phật",
+    "image": "083.jpg",
+    "sha256": "789adf95b5bd546477080b40ef39b3453f1a4831977b3f6fc50441f981ca1c22",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 84,
+    "name": "Đấu Chiến Thắng Phật",
+    "image": "084.jpg",
+    "sha256": "1ecc904fba905207d713e05ed0c959bbd177f53633fa1c23bda76c90c248f994",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 85,
+    "name": "Thiện Du Bộ Phật",
+    "image": "085.jpg",
+    "sha256": "fb797b2d2f58aeae7d2154b8638abab74633a79d40c4b02ef62bfbe401bc0671",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 86,
+    "name": "Châu Tráp Trang Nghiêm Công Đức Phật",
+    "image": "086.jpg",
+    "sha256": "fc32301af82e91e758edb6aa16cc8e3ec2bfd24574fa67d0f89bd991b6e63851",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 87,
+    "name": "Bảo Hoa Du Bộ Phật",
+    "image": "087.jpg",
+    "sha256": "85d37a50510832781ee7df918eba7290ec22aa7f5b6d519d40d5cae63e3bdc17",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 88,
+    "name": "Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật",
+    "image": "088.jpg",
+    "sha256": "a1c6beaf02b69988b1c3d1d9b55e2c6f488157acc76c04c4c1ea61e77c61e82c",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 89,
+    "name": "Pháp Giới Tạng Thân A Di Đà Phật",
+    "image": "089.jpg",
+    "sha256": "e554e2e43f904f7b80163658c877011309966cff39b87ed3b1039166bc8cb932",
+    "width": 1313,
+    "height": 1875
+  },
+  {
+    "page": 90,
+    "name": "Dược Sư Lưu Ly Quang Vương Phật",
+    "image": "090.webp",
+    "sha256": "f445836cd186e32856aa8dc3b7d8d91a435d512acc4d43f2f922d5a0a5d51151",
+    "width": 1079,
+    "height": 1440
+  }
+]

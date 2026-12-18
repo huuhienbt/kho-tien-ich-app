@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.2.1 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.2.2 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -22,7 +22,7 @@ Chỉ đăng gói dữ liệu công khai. Giữ riêng bộ quản trị, mật 
 
 Trang chủ nằm ở `/`, lịch trên máy tính ở `/lich.html` và thông tin cập nhật ở `/manifest.json`. Giữ nhánh lịch độc lập với nhánh main.
 
-## Nghe đọc trong bản 1.2.1
+## Nghe đọc khi tụng kinh
 
 Thanh dưới có Hiệp kỷ, Phi tinh và Kinh Phật. Bấm bánh xe Pháp Luân để chọn bài. Chú Lăng Nghiêm giữ đủ ba chế độ và tô sáng dòng đang tụng khi **Tự cuộn**.
 
@@ -71,7 +71,7 @@ Cả hai bài đều mở bằng lời phát nguyện để bạn tự đọc. D
 
 ### Hồng Danh Bảo Sám 88 Vị Phật
 
-Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang Ni Tự, Ottawa](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Bản 1.1.10 ghép lại tranh theo chữ trên hình cho vị 6 (Ma Ni Tràng Phật) và vị 9 (Ma Ni Tràng Đăng Quang Phật). Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Sau 88 vị chính, hai trang cuối lần lượt là Pháp Giới Tạng Thân A Di Đà Phật và Dược Sư Lưu Ly Quang Vương Phật. Hai trang này được bật sẵn, có thể tắt ở mục **Hai trang sau 88 vị**. Tranh Dược Sư do người dùng cung cấp.
+Tranh trong [album của Thích Quảng Tịnh](https://www.facebook.com/media/set?vanity=thichquangtinh.edu.vn&set=a.4459523694112086) do Phật tử Thành Phương phục chế. Danh hiệu và giọng đọc giữ theo [bản Hiếu Giang Ni Tự](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Mỗi ảnh trong 88 vị và ảnh A Di Đà có kích thước 1.313 × 1.875 px. Một số danh hiệu có cách phiên âm khác trên tranh. Vị 6 là Ma Ni Tràng Phật, vị 9 là Ma Ni Tràng Đăng Quang Phật. Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Sau 88 vị chính, hai trang cuối lần lượt là Pháp Giới Tạng Thân A Di Đà Phật và Dược Sư Lưu Ly Quang Vương Phật. Hai trang này được bật sẵn, có thể tắt ở mục **Hai trang sau 88 vị**. Tranh Dược Sư do người dùng cung cấp.
 
 - Mỗi trang hiển thị một vị. Bấm **Vị 01 / 88** để tìm nhanh hoặc vuốt ngang để xem từng vị. Lễ lần lượt đủ 88 vị chính sẽ ghi một lượt, kể cả khi đã chọn đọc thêm phụ lục. Nhảy đến vị cuối sẽ không tự cộng lượt.
 - Chọn **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe máy đọc rồi ngân một tiếng chuông. Nếu đã lạy trong lúc máy đọc, ứng dụng chờ chuông ngân hết trước khi chuyển sang vị kế tiếp.

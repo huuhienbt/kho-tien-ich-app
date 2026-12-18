@@ -2,6 +2,17 @@
 from pathlib import Path
 import json,hashlib,base64,re
 D=Path(__file__).resolve().parent
+def portraits():
+    manifest=json.loads((D/'anh-bao-sam.json').read_text(encoding='utf-8'))
+    names=json.loads((D/'bao-sam.json').read_text(encoding='utf-8'))
+    assert len(names)==len(manifest)==len(set(p['sha256'] for p in manifest))==90
+    for n,p in enumerate(manifest,1):
+        assert p['page']==n and p['name']==names[n-1]
+        assert re.fullmatch(f'{n:03}'+r'[.](?:jpg|webp|png)',p['image'])
+        data=(D/'bao-sam'/p['image']).read_bytes()
+        assert hashlib.sha256(data).hexdigest()==p['sha256']
+    return [p['image'] for p in manifest]
+
 def embed(src):
     def edit(a,b):
         nonlocal src
@@ -32,6 +43,7 @@ def embed(src):
     bows=bows.replace('/*BELL*/',base64.b64encode((D/'chuong.mp3').read_bytes()).decode('ascii'))
     names88=json.loads((D/'bao-sam.json').read_text(encoding='utf-8'))
     assert len(set(names88))==len(names88)==90 and all(n.endswith(" Phật") for n in names88)
+    bows=bows.replace('/*PORTRAITS*/',json.dumps(portraits(),separators=(',',':')))
     bows=bows.replace('/*BAOSAM*/',json.dumps(names88,ensure_ascii=False).replace('<',r'\u003c'))
     edit('img-src data:;', "img-src 'self' data:;")
     js=js.replace('/*LISTEN*/',(D/'listen.js').read_text(encoding='utf-8'))
@@ -40,7 +52,7 @@ def embed(src):
     edit("connect-src 'none';", "connect-src 'none'; worker-src 'self'; media-src 'self' blob:;")
     css+='\n'+(D/'bows.css').read_text(encoding='utf-8')
     edit('</style>',css+'\n</style>')
-    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.2.1').replace('Phiên bản 1.1.2','Phiên bản 1.2.1')
+    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.2.2').replace('Phiên bản 1.1.2','Phiên bản 1.2.2')
     edit('"Xây nhà"','"Kinh Phật"')
     pat=r"'<path d=\"M2 15L16 3l14 12[^\n]+"
     src,n=re.subn(pat,"""'<circle cx="16" cy="16" r="12.2"/><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3.4"/><circle cx="16" cy="16" r="1.1" fill="currentColor" stroke="none"/><path transform="rotate(0 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(45 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(90 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(135 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(180 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(225 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(270 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(315 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/>',""",src)

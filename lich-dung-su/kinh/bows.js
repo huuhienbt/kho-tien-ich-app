@@ -21,16 +21,16 @@
     document.getElementById('hdDharmaName').value='';
   }
   let prayerToken=0;
-  const source88='<p class="hdSource">Danh hiệu và hình theo <a href="https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php" target="_blank" rel="noopener noreferrer">Hiếu Giang Ni Tự ↗</a>. Hai trang cuối không tính thêm lượt. Tranh Dược Sư do người dùng cung cấp.</p>';
+  const source88='<p class="hdSource">Tranh do Phật tử Thành Phương phục chế, đăng trong <a href="https://www.facebook.com/media/set?vanity=thichquangtinh.edu.vn&amp;set=a.4459523694112086" target="_blank" rel="noopener noreferrer">album của Thích Quảng Tịnh ↗</a>. Danh hiệu theo <a href="https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php" target="_blank" rel="noopener noreferrer">Hiếu Giang Ni Tự ↗</a>. Một số danh hiệu có cách phiên âm khác trên tranh. Tranh Dược Sư do người dùng cung cấp. Hai trang cuối không tính thêm lượt.</p>';
   const bow=createBows('hong-danh-35','Hồng Danh Sám Hối 35 Vị Phật',35,/*NAMES*/);
   const baoSam=createBows('hong-danh-88','Hồng Danh Bảo Sám 88 Vị Phật',88,/*BAOSAM*/);
   function createBows(id,title,count,names){
     const full=count===88;
     const standard=names.map((name,i)=>({page:i+1,name,place:'Nam Mô',vow:''}));
     let pages=standard;
-    // The source gallery reverses the inscriptions on 006 (燈光) and 009.
-    const portraitNumber=i=>i===5?9:i===8?6:i+1;
-    const artAt=i=>full?'./bao-sam/'+String(portraitNumber(i)).padStart(3,'0')+'.webp':
+    // Each portrait follows its printed Vietnamese title in the new album.
+    const portraits=/*PORTRAITS*/;
+    const artAt=i=>full?'./bao-sam/'+portraits[i]:
       pages[i].art?'data:image/webp;base64,'+pages[i].art:'';
     const H=k=>document.getElementById("hd"+k);
     const clockIcon=svg('<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6M12 2v3"/>');
