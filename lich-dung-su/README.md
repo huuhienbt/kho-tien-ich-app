@@ -1,6 +1,6 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.1.11 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.2.1 · Dữ liệu 1900–2100
 
 ## Phát hành dữ liệu mới
 
@@ -22,9 +22,26 @@ Chỉ đăng gói dữ liệu công khai. Giữ riêng bộ quản trị, mật 
 
 Trang chủ nằm ở `/`, lịch trên máy tính ở `/lich.html` và thông tin cập nhật ở `/manifest.json`. Giữ nhánh lịch độc lập với nhánh main.
 
+## Nghe đọc trong bản 1.2.1
+
+Thanh dưới có Hiệp kỷ, Phi tinh và Kinh Phật. Bấm bánh xe Pháp Luân để chọn bài. Chú Lăng Nghiêm giữ đủ ba chế độ và tô sáng dòng đang tụng khi **Tự cuộn**.
+
+- Mở bài, bấm loa ở trên cùng, chọn giọng Việt, chỉnh từ 0,5× đến 2× rồi bấm **Bắt đầu nghe**. Chạm vào dòng muốn nghe. Nút **Tự tụng** đưa về chế độ trước đó. Bấm tên phẩm, quyển hoặc phần để chuyển đoạn. Dòng, số biến và thời gian được lưu riêng cho từng bài.
+- Với hai bài sám hối, vào cài đặt và bật **Đọc danh hiệu** để chỉnh giọng và tốc độ. Bài lễ vẫn chờ máy đọc xong mới gõ chuông.
+- Thiết lập giọng dùng chung cho các bài trên cùng thiết bị. Android dùng giọng Việt đã tải trong cài đặt chuyển văn bản thành giọng nói. Trên web, danh sách giọng tùy trình duyệt. Giọng có nhãn trực tuyến chỉ dùng khi được chọn, khi đó nội dung từng dòng sẽ được dịch vụ đọc xử lý. Phần xưng tên và pháp danh luôn để tự đọc.
+
+## Bốn bộ kinh mới
+
+- [Kinh Pháp Cú](https://loiphatday.org/kinh-phap-cu/) do HT. Thích Minh Châu dịch, gồm 26 phẩm, 423 bài kệ. [Phẩm 21 · Tạp Lục](https://loiphatday.org/kinh-phap-cu-21-pham-tap-luc/) bắt đầu từ kệ 290.
+- [Kinh Thủ Lăng Nghiêm](https://conduonggiacngo.com/tag/kinh-thu-lang-nghiem-tron-bo) gồm 10 quyển, tách riêng khỏi Chú Lăng Nghiêm.
+- [Kinh Dược Sư](https://loiphatday.org/kinh-duoc-su/) do Tuệ Nhuận dịch, chia thành 17 phần, có mục riêng cho mỗi đại nguyện.
+- [Kinh Địa Tạng Bồ Tát Bổn Nguyện](https://loiphatday.org/kinh-dia-tang-bo-tat-bon-nguyen/) do HT. Thích Trí Tịnh dịch, gồm 13 phẩm.
+
+Mở cài đặt và chọn **Bản đọc và nguồn tham khảo** để đối chiếu bản dịch. Đoạn văn dài được chia thành các dòng ngắn để máy đọc lần lượt.
+
 ## Lời phát nguyện trước khi tụng kinh, trì chú
 
-Trong [Kinh Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat), chọn Chú Lăng Nghiêm, Chú Đại Bi, Bát Nhã Tâm Kinh, Kinh Từ Bi, Kinh Phước Đức hoặc Chú Vãng Sanh. Mỗi bài có một lời nguyện riêng để tự đọc. Các lời nguyện được soạn thêm cho ứng dụng và đặt trước phần chính văn.
+Trong [Kinh Phật](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-phat), chọn Chú Lăng Nghiêm, Chú Đại Bi, Bát Nhã Tâm Kinh, Kinh Từ Bi, Kinh Phước Đức hoặc Chú Vãng Sanh, hay một trong bốn bộ kinh mới. Mỗi bài có một lời nguyện riêng để tự đọc. Các lời nguyện được soạn thêm cho ứng dụng và đặt trước phần chính văn.
 
 - Bạn có thể tự xưng hoặc nhập tên và pháp danh. Khi rời trang phát nguyện, ứng dụng xóa cả hai ô. Đồng hồ và bộ đếm số biến giữ nguyên trong lúc bạn đọc lời nguyện.
 - Chọn **Bắt đầu tụng** để vào bài theo chế độ đang dùng. Nếu đã tụng dở, chọn **Tiếp tục tụng**. Chọn **Xem bài tụng** để xem trước mà chưa chạy đồng hồ.
@@ -54,7 +71,7 @@ Cả hai bài đều mở bằng lời phát nguyện để bạn tự đọc. D
 
 ### Hồng Danh Bảo Sám 88 Vị Phật
 
-Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang Ni Tự, Ottawa](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Bản 1.1.10 ghép lại tranh theo chữ trên hình cho vị 6 (Ma Ni Tràng Phật) và vị 9 (Ma Ni Tràng Đăng Quang Phật). Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Có thể bật thêm Pháp Giới Tạng Thân A Di Đà Phật trong **Thêm trang phụ lục**.
+Danh hiệu và tranh minh họa theo [bộ 88 Vị Phật I của Hiếu Giang Ni Tự, Ottawa](https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php). Bản 1.1.10 ghép lại tranh theo chữ trên hình cho vị 6 (Ma Ni Tràng Phật) và vị 9 (Ma Ni Tràng Đăng Quang Phật). Bài bắt đầu với Phổ Quang Phật và kết thúc với Bảo Liên Hoa Thiện Trụ Ta La Thọ Vương Phật. Sau 88 vị chính, hai trang cuối lần lượt là Pháp Giới Tạng Thân A Di Đà Phật và Dược Sư Lưu Ly Quang Vương Phật. Hai trang này được bật sẵn, có thể tắt ở mục **Hai trang sau 88 vị**. Tranh Dược Sư do người dùng cung cấp.
 
 - Mỗi trang hiển thị một vị. Bấm **Vị 01 / 88** để tìm nhanh hoặc vuốt ngang để xem từng vị. Lễ lần lượt đủ 88 vị chính sẽ ghi một lượt, kể cả khi đã chọn đọc thêm phụ lục. Nhảy đến vị cuối sẽ không tự cộng lượt.
 - Chọn **Đọc danh hiệu** và **Chuông sau mỗi vị** để nghe máy đọc rồi ngân một tiếng chuông. Nếu đã lạy trong lúc máy đọc, ứng dụng chờ chuông ngân hết trước khi chuyển sang vị kế tiếp.

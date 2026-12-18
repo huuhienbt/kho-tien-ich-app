@@ -6,7 +6,7 @@
     let rate=limit(Math.round((+prefs.rate||1)*10),5,25)/10;
     let ends=[],active=null,ready=false,deadline=0,drag=null,focusY=0;
     const available=()=>book?.id==='lang-nghiem';
-    const enabled=()=>available()&&mode==='verse';
+    const enabled=()=>!listening&&available()&&mode==='verse';
     const store=()=>write('lang-nghiem.mode',{mode,font,rate});
     const duration=text=>{
       const n=(text.match(/[\p{L}][\p{L}\p{M}]*/gu)||[]).length;

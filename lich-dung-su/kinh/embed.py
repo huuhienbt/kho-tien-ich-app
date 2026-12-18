@@ -8,6 +8,11 @@ def embed(src):
         if src.count(a)!=1: raise ValueError('Template anchor '+a[:45])
         src=src.replace(a,b,1)
     books=json.loads((D/'bai.json').read_text(encoding='utf-8'))
+    for key,count in [('phap-cu',26),('kinh-lang-nghiem',10),('duoc-su',17),('dia-tang',13)]:
+        volume=json.loads((D/'tu-kinh'/f'{key}.json').read_text(encoding='utf-8'))
+        assert volume['id']==key and len(volume['sections'])==count
+        if key=='phap-cu':assert sum(len(p['lines']) for p in volume['sections'])==423
+        books.append(volume)
     assert [len(sec['lines']) for sec in books[0]['sections']]==[187,45,131,71,120]
     assert len(books[1]['sections'][0]['lines'])==84
     assert len(set(b['id'] for b in books))==len(books)
@@ -26,18 +31,19 @@ def embed(src):
     bows=(D/'bows.js').read_text(encoding='utf-8').replace('/*NAMES*/',data).replace('/*CAMERA*/',camera)
     bows=bows.replace('/*BELL*/',base64.b64encode((D/'chuong.mp3').read_bytes()).decode('ascii'))
     names88=json.loads((D/'bao-sam.json').read_text(encoding='utf-8'))
-    assert len(set(names88))==len(names88)==89 and all(n.endswith(" Phật") for n in names88)
+    assert len(set(names88))==len(names88)==90 and all(n.endswith(" Phật") for n in names88)
     bows=bows.replace('/*BAOSAM*/',json.dumps(names88,ensure_ascii=False).replace('<',r'\u003c'))
     edit('img-src data:;', "img-src 'self' data:;")
+    js=js.replace('/*LISTEN*/',(D/'listen.js').read_text(encoding='utf-8'))
     js=js.replace('/*BOWS*/',bows).replace('/*VERSE*/',(D/'verse.js').read_text(encoding='utf-8'))
     css+='\n'+(D/'verse.css').read_text(encoding='utf-8')
     edit("connect-src 'none';", "connect-src 'none'; worker-src 'self'; media-src 'self' blob:;")
     css+='\n'+(D/'bows.css').read_text(encoding='utf-8')
     edit('</style>',css+'\n</style>')
-    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.1.11').replace('Phiên bản 1.1.2','Phiên bản 1.1.11')
-    edit('"Vận hạn", "Xây nhà"','"Vận hạn", "Kinh Phật"')
+    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.2.1').replace('Phiên bản 1.1.2','Phiên bản 1.2.1')
+    edit('"Xây nhà"','"Kinh Phật"')
     pat=r"'<path d=\"M2 15L16 3l14 12[^\n]+"
-    src,n=re.subn(pat,"""'<path d="M16 24C6 17 15 6 16 5c1 1 10 12 0 19ZM16 25C7 25 4 19 3 11c4 1 7 3 9 6M16 25c9 0 12-6 13-14-4 1-7 3-9 6M3 24c6 6 20 6 26 0"/>',""",src)
+    src,n=re.subn(pat,"""'<circle cx="16" cy="16" r="12.2"/><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3.4"/><circle cx="16" cy="16" r="1.1" fill="currentColor" stroke="none"/><path transform="rotate(0 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(45 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(90 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(135 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(180 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(225 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(270 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(315 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/>',""",src)
     assert n==1
     src=src[:src.index('const directions = [')]+src[src.index('const popup = $("popup"),'):]
     edit('  angle = 180,\n','')

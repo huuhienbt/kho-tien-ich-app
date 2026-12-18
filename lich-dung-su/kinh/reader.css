@@ -138,3 +138,41 @@ body.chanting #notice{z-index:1008;pointer-events:none}
 #krPledge[hidden],#krReader[hidden]{display:none!important}
 #krPledge .hdPrayer strong{white-space:nowrap}
 #krPledge .hdWho+p{text-wrap:balance}
+
+nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#krHeading h2{line-height:1.2;min-width:0}
+#krHeading #krListen{color:#ffeabc;border-color:#f5c88699}
+#krHeading #krListen[aria-pressed=true]{color:#0c4d43;background:#ffe6ae}
+#krPledge #krListen{background:#ffffff18}
+#krPledge .hdPrayer strong{white-space:normal;text-wrap:balance}
+#krHeading #krListen svg{width:23px;height:23px}
+.krVoicePanel{padding:15px 0 4px;color:#16493f}
+.krVoicePanel label,.krVoicePanel output{font-size:16px;font-weight:700}
+#krSpeakers{display:block;width:100%;font-size:16px;font-weight:500;background:#fffef9;color:#134b43;border:1px solid #c9d7cb;padding:8px 12px;border-radius:10px;height:46px;margin:7px 0}
+#krVoiceInfo{font-size:14px;color:#735326;line-height:1.45}
+.krVoiceSpeed,.krScale,#krHear,#krVoiceOpen{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.krVoiceSpeed{margin-top:15px}
+.krScale{font-size:13px;font-weight:bold;height:44px}
+#krVoiceRate{flex:1;min-width:0;accent-color:#0c6456;height:42px}
+#krHear,#krVoiceOpen{justify-content:center}
+#krHear:disabled{opacity:.5}
+#krVoiceBar{justify-content:space-between;background:#f8f1df}
+#krVoiceSettings{flex:1;font-size:15px}
+#krEarlier,#krLater{width:44px}
+#krVoiceBar button:disabled{opacity:.4}
+#krReader.krSpeaking .krSegment,#krReader.krSpeaking .krSelect,#krReader:not(.krSpeaking) #krVoiceBar,#krReader:not(.krSpeaking) #krSelf{display:none!important}
+#krSelf{min-height:38px;background:#116358;padding:6px 15px;color:#fff;border-radius:9px;font-weight:700}
+#krReader.krSpeaking #krGo,.krLong #krGo{flex:1;max-width:none;min-width:0}
+.krLong #krGo span,.krSpeaking #krGo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krLong .krLine{grid-template-columns:2.25em minmax(0,1fr)}
+.krLong .krLine span{white-space:pre-line}
+.krLong .krLine em{font-size:clamp(11px,.55em,14px)}
+.krReadingBand .krLine[aria-current=true]{background:#ffe7a6;color:#064739;border-radius:6px;box-shadow:inset 3px 0 #c09032}
+.krReadingBand .krLine[aria-current=true] em{color:#88510a;font-weight:700}
+.krSpeaking .krLine{cursor:pointer}
+@media(hover:hover){.krSpeaking .krLine:not([aria-current]):hover{background-color:#faedcb}}
+.krSpeaking #krView{touch-action:pan-y}
+#krOptions .krJump{gap:9px;line-height:1.4;text-align:left;padding:12px 3px}
+#krOptions .krJump small{white-space:nowrap}
+#krOptions .krJump svg{flex-shrink:0}
+@media(max-width:395px){#krHeading h2{font-size:16px}#krHeading button{height:38px;flex-basis:38px;width:38px}.krLong .krSegment svg{display:none}.krLong .krSegment button{padding-inline:7px}.krLong #krGo{font-size:13px}}

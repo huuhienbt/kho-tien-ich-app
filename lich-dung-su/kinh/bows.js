@@ -21,7 +21,7 @@
     document.getElementById('hdDharmaName').value='';
   }
   let prayerToken=0;
-  const source88='<p class="hdSource">Danh hiệu và hình theo <a href="https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php" target="_blank" rel="noopener noreferrer">Hiếu Giang Ni Tự ↗</a>. Trang phụ lục không tính vào lượt lễ.</p>';
+  const source88='<p class="hdSource">Danh hiệu và hình theo <a href="https://hieugiang.net/HinhPhatGiao/88ViPhat_01.php" target="_blank" rel="noopener noreferrer">Hiếu Giang Ni Tự ↗</a>. Hai trang cuối không tính thêm lượt. Tranh Dược Sư do người dùng cung cấp.</p>';
   const bow=createBows('hong-danh-35','Hồng Danh Sám Hối 35 Vị Phật',35,/*NAMES*/);
   const baoSam=createBows('hong-danh-88','Hồng Danh Bảo Sám 88 Vị Phật',88,/*BAOSAM*/);
   function createBows(id,title,count,names){
@@ -37,9 +37,9 @@
     const listIcon=svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>');
     const prefs=id+'.preferences',local=read(prefs);
     const inherited=full?read('hong-danh-35.preferences'):{};
-    const pref={...inherited,...local,extras:local.extras};
+    const pref={...inherited,...local,extras:full?(local.tail121===true?local.extras:true):local.extras};
     const opt={pace:limit(Math.round(+pref.pace||15),5,60),bell:pref.bell!==false,
-      voice:!!pref.voice,extras:!!pref.extras};
+      voice:!!pref.voice,extras:!!pref.extras,tail121:true};
     const max=()=>opt.extras?pages.length:count;
     const pad=n=>String(n).padStart(2,'0');
     const label=i=>i<count?'Vị '+pad(i+1)+' / '+count:'Phụ lục '+(i-count+1)+' / '+(pages.length-count);
@@ -47,7 +47,9 @@
     const number=x=>Math.max(0,Math.floor(+x||0));
     const session=()=>{
       const o=read(id);
-      const idx=limit(number(o.idx),0,max()-1);
+      const oldEnd=full&&opt.extras&&o.finished&&number(o.idx)<count+1;
+      const idx=oldEnd?number(o.idx)+1:limit(number(o.idx),0,max()-1);
+      if(oldEnd){o.cued=false;o.used=0;o.finished=false;}
       return {idx,cued:!!o.cued,covered:limit(number(o.covered),0,count),total:number(o.total),time:number(o.time),
         used:limit(number(o.used),0,span()-1),finished:!!o.finished&&idx===max()-1};
     };
@@ -233,11 +235,11 @@
         try{if(nativeTTS())CalendarData.stopPrayerVoice();else window.speechSynthesis?.cancel();}catch(_){}
       },30000);
       try{
-        if(nativeTTS()){CalendarData.readPrayer(words,token);return;}
+        if(nativeTTS()){useNativeVoice();CalendarData.readPrayer(words,token);return;}
         const syn=window.speechSynthesis;
-        const voice=syn?.getVoices().find(v=>v.localService&&/^vi([-_]|$)/i.test(v.lang));
+        const voice=browserVoice();
         if(!voice){spoken(token,false);return;}
-        tts=new SpeechSynthesisUtterance(words);tts.lang='vi-VN';tts.voice=voice;tts.rate=.88;
+        tts=new SpeechSynthesisUtterance(words);tts.lang='vi-VN';tts.voice=voice;tts.rate=voiceRate;
         tts.onend=()=>spoken(token,true);
         tts.onerror=()=>spoken(token,false);
         syn.speak(tts);
@@ -339,13 +341,16 @@
         '<p>Bấm đo, đọc danh hiệu và lạy một lần, rồi bấm khi xong. Ứng dụng sẽ dùng thời gian đó cho mỗi vị (5–60 giây).</p></div>'+
         toggleRow('bell','Chuông sau mỗi vị','Một tiếng chuông sau khi máy đọc hết danh hiệu. Khi tự đọc, chuông báo lúc hết giờ hoặc khi lạy xong.')+
         toggleRow('voice','Đọc danh hiệu','Dùng giọng Việt trên máy. Thời gian lạy tính sau khi đọc xong.')+
-        (full?toggleRow('extras','Thêm trang phụ lục','Pháp Giới Tạng Thân A Di Đà Phật, sau 88 vị.'):
+        '<div id="hdVoices">'+voicePanel()+'</div>'+
+        (full?toggleRow('extras','Hai trang sau 88 vị','Pháp Giới Tạng Thân A Di Đà Phật và Dược Sư Lưu Ly Quang Vương Phật. Không cộng thêm lượt.'):
           toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.'))+
         '<p id="hdEstimate"></p><p id="hdHow">Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
         button('Apply','Xong','Xong','krPrimary')+
         (opening?'':button('Pray','Đọc lời phát nguyện','Đọc lời phát nguyện','krSecondary'))+button('Again','Về vị đầu tiên','Về vị đầu tiên','krSecondary')+
         (full?source88:albumOptions()));
       if(!full)bindAlbum();
+      H('Voices').hidden=!opt.voice;
+      if(opt.voice)bindVoices();
       const refresh=()=>{
         put('Val',opt.pace+' giây');H('Slider').value=opt.pace;
         H('Minus').disabled=opt.pace===5;H('Plus').disabled=opt.pace===60;
@@ -382,7 +387,7 @@
       for(const key of ['bell','voice','extras'])H(key).onchange=e=>{
         opt[key]=e.target.checked;
         if(key==='bell'&&opt.bell)prepareBell();
-        if(key==='voice'&&opt.voice)prepareVoice();
+        if(key==='voice'){H('Voices').hidden=!opt.voice;if(opt.voice){prepareVoice();bindVoices();}}
         if(key==='extras'){
           if(s.idx>=max()){s.idx=count-1;s.used=0;s.cued=false;s.finished=s.covered===count;}
           if(s.finished&&opt.extras&&s.idx===count-1){s.finished=false;s.idx=count;s.used=0;s.cued=false;}

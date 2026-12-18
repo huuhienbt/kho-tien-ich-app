@@ -703,7 +703,7 @@ nav {
   background: #fffeff;
   box-shadow: 0 -2px 8px #2a0e0515;
   display: grid;
-  grid-template-columns: 1fr 1fr 1.44fr 1fr 1fr;
+  grid-template-columns: repeat(3,minmax(0,1fr));
   color: #5c5b5b;
   border-top: 1px solid #e6e6e6;
 }
@@ -2290,7 +2290,7 @@ const lunarTerms = Object.fromEntries(
 );
 const dates = Object.keys(B.mau),
   jobs = Object.keys(B.viec),
-  pages = ["Hiệp kỷ", "Phi tinh", "Nhị thập bát tú", "Vận hạn", "Xây nhà"];
+  pages = ["Hiệp kỷ", "Phi tinh", null, null, "Xây nhà"];
 const p2 = (n) => String(n).padStart(2, "0"),
   iso = (y, m, d) => [y, p2(m), p2(d)].join("-"),
   dateText = (s) => s.split("-").reverse().join("/");
@@ -2436,7 +2436,7 @@ const icons = [
 ];
 $("nav").innerHTML = pages
   .map(
-    (v, i) =>
+    (v, i) => v===null?"":
       '<button data-page="' +
       i +
       '">' +
@@ -3683,7 +3683,7 @@ function render() {
   document
     .querySelectorAll("#nav button")
     .forEach((btn, k) =>
-      btn.setAttribute("aria-current", page === k ? "page" : "false"),
+      btn.setAttribute("aria-current", page === Number(btn.dataset.page) ? "page" : "false"),
     );
   if(page===0&&!vajra&&B.khacNgay[s]){
     const q=B.khacNgay[s]
@@ -3790,6 +3790,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (t.page != null) {
+    if(!pages[+t.page])return;
     page = +t.page;
     if (page === 0) vajra = false;
     chosenStar = null;
