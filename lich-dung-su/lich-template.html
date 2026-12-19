@@ -3130,32 +3130,16 @@ function cross() {
 }
 
 function menu() {
-  const entries = [
-    ["audit", "Kiểm tra dữ liệu và đối chiếu nguồn", 5],
-    ["compare", "Tra Nghi – Kỵ theo việc", 0],
-    ["travel", "Giờ xuất hành", 2],
-    ["hoursList", "Giờ tốt xấu trong ngày", 0],
-    ["gods", "Cát thần, hung thần và Nghi – Kỵ", 1],
-    ["samples", "64 ngày đã đối chiếu", 0],
-    ["sources", "Nguồn dữ liệu và cách đọc", 6],
-    ["helpPC","Hướng dẫn xem lịch trên máy tính",0],
-    ["about","Thông tin ứng dụng",6],
-  ];
+  const item = (action, icon, label) =>
+    `<button class="menuItem" ${action}>${icon}<span>${label}</span><i aria-hidden="true">›</i></button>`;
+  // The web build inserts Kinh Phật just before the last entry.
+  const entries = item('data-popup="about"', icons[6], "Thông tin ứng dụng");
   dialog(
     "Danh mục",
-    '<div class="kAbout"><strong>Lịch Dụng Sự</strong>Tác giả Nguyễn Hiển<br>Phiên bản 1.1.1</div><button class="menuItem" data-pick="true">' + icons[0] + '<span>Chọn ngày, tháng, năm</span><i>›</i></button><button class="menuItem" data-mode="viet">' +
-      lunarMark +
-      '<span>Âm lịch Việt</span><i>›</i></button><button class="menuItem" data-mode="kim">' +
-      circleMark +
-      '<span>Kim Cang Thừa</span><i>›</i></button><button class="menuItem" data-vinfo="source">' +
-      icons[6] +
-      "<span>Đối chiếu lịch Kim Cang Thừa</span><i>›</i></button>" +
+    item('data-pick="true"', icons[0], "Chọn ngày") +
+      item('data-mode="viet"', lunarMark, "Âm lịch Việt") +
+      item('data-mode="kim"', circleMark, "Kim Cang Thừa") +
       entries
-        .map(
-          ([id, n, k]) =>
-            `<button class="menuItem" ${["travel", "hoursList", "gods"].includes(id) ? "data-scroll" : "data-popup"}="${id}">${icons[k]}<span>${n}</span><i>›</i></button>`,
-        )
-        .join(""),
   );
 }
 const openSample = (k) =>
