@@ -67,7 +67,7 @@
       closeSheet();
       if(praying())enterReading(false);
       if(!listening){beforeListen=paged;paged=false;listening=true;}
-      if(state.done){state.done=false;state.index=0;}
+      if(state.done){state.done=false;state.index=0;state.time=0;}
       state.fraction=0;
       fit();toggle();
     };

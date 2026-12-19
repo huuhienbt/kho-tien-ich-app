@@ -50,7 +50,7 @@
       const oldEnd=full&&opt.extras&&o.finished&&number(o.idx)<count+1;
       const idx=oldEnd?number(o.idx)+1:limit(number(o.idx),0,max()-1);
       if(oldEnd){o.cued=false;o.used=0;o.finished=false;}
-      return {idx,cued:!!o.cued,covered:limit(number(o.covered),0,count),total:number(o.total),time:number(o.time),
+      return {idx,cued:!!o.cued,covered:limit(number(o.covered),0,count),total:number(o.total),time:o.perRound===true?number(o.time):0,
         used:limit(number(o.used),0,span()-1),finished:!!o.finished&&idx===max()-1};
     };
     let s,loop=0,mark=0,prep=0,saveAt=0,measuring=null,meter=0;
@@ -106,7 +106,7 @@
         '<div id="krMask" hidden><div id="krSheet" role="dialog" aria-modal="true" aria-labelledby="krCaption"><div class="krSheetHead"><h3 id="krCaption"></h3>'+button('Dismiss','×','Đóng bảng')+'</div><div id="krOptions"></div></div></div>';
     }
     const isPlaying=()=>startTime!==null;
-    function saveProgress(){write(id,{...s});}
+    function saveProgress(){write(id,{...s,perRound:true});}
     function saveOptions(){write(prefs,{...opt});}
     function put(k,v){if(H(k).textContent!==v)H(k).textContent=v;}
     function update(){
@@ -299,7 +299,7 @@
       update();
     }
     function restart(){
-      s.idx=0;s.covered=0;s.used=0;s.cued=false;s.finished=false;show();saveProgress();
+      s.time=0;s.idx=0;s.covered=0;s.used=0;s.cued=false;s.finished=false;show();saveProgress();
     }
     function toggle(){
       if(opening)return;
@@ -316,7 +316,8 @@
     function go(idx){
       if(idx<0||idx>=max())return;
       pause();
-      if(s.finished||s.covered===count)s.covered=0;
+      // The two closing pages belong to the same round.
+      if(s.finished||(s.covered===count&&idx<count)){s.time=0;s.covered=0;}
       else s.covered=Math.min(s.covered,idx);
       s.idx=idx;s.finished=false;s.used=0;s.cued=false;
       show();saveProgress();
@@ -344,7 +345,7 @@
         '<div id="hdVoices">'+voicePanel()+'</div>'+
         (full?toggleRow('extras','Hai trang sau 88 vị','Pháp Giới Tạng Thân A Di Đà Phật và Dược Sư Lưu Ly Quang Vương Phật. Không cộng thêm lượt.'):
           toggleRow('extras','Thêm hai trang cuối','Phật A Di Đà và Phật Dược Sư sau 35 vị.'))+
-        '<p id="hdEstimate"></p><p id="hdHow">Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.</p>'+
+        '<p id="hdEstimate"></p><p id="hdHow">Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng giữ thời gian của lượt này. Chọn “Về vị đầu tiên” để tính giờ lại.</p>'+
         button('Apply','Xong','Xong','krPrimary')+
         (opening?'':button('Pray','Đọc lời phát nguyện','Đọc lời phát nguyện','krSecondary'))+button('Again','Về vị đầu tiên','Về vị đầu tiên','krSecondary')+
         (full?source88:albumOptions()));

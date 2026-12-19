@@ -176,3 +176,19 @@ nav{grid-template-columns:repeat(3,minmax(0,1fr))}
 #krOptions .krJump small{white-space:nowrap}
 #krOptions .krJump svg{flex-shrink:0}
 @media(max-width:395px){#krHeading h2{font-size:16px}#krHeading button{height:38px;flex-basis:38px;width:38px}.krLong .krSegment svg{display:none}.krLong .krSegment button{padding-inline:7px}.krLong #krGo{font-size:13px}}
+
+/* Fit each painting beneath the controls, including its full inscription. */
+.krArt[data-portrait="duoc-su"]{--kr-bg:url('./bao-sam/090.webp')}
+.krArt[data-portrait="dia-tang"]{--kr-bg:url(data:image/webp;base64,__DIA_TANG__)}
+.krArt[data-portrait="dai-bi"]{--kr-bg:url(data:image/webp;base64,__THIEN_THU__)}
+.krArt[data-portrait]{background:#193e36}
+.krPaper{grid-template-columns:minmax(0,1fr);min-width:0}
+.krModes,.krBar,.krBottom{min-width:0}
+.krLong #krGo span,.krSpeaking #krGo span{min-width:0}
+.krArt[data-portrait]::before{filter:blur(23px);opacity:.52}
+.krArt[data-portrait] .krPortrait{width:auto;height:auto;aspect-ratio:auto;inset:calc(58px + env(safe-area-inset-top,0px)) 6px 21px;-webkit-mask-image:none;mask-image:none}
+.krArt[data-portrait] .krTop{background:linear-gradient(#082c27eb,#082c2799 67%,transparent);padding-bottom:13px}
+.krArt[data-portrait] .krTop h2{line-height:1.15;font-size:clamp(14px,4.2vw,20px)}
+.krClock #krRemaining{color:#716251;font-variant-numeric:tabular-nums;font-size:11px;line-height:1.15;white-space:nowrap}
+.krClock:has(#krRemaining:not([hidden])) strong{min-height:22px}
+@media(max-height:480px) and (orientation:landscape){.krArt[data-portrait] .krPortrait{top:calc(49px + env(safe-area-inset-top,0px));bottom:6px}}

@@ -22,7 +22,7 @@ const chant = (() => {
   const total=b=>b.sections.reduce((n,g)=>n+g.lines.length,0);
   function load(b){
     let o=read(b.id);
-    return {time:Math.max(0,Number(o.time)||0),count:Math.max(0,Math.floor(+o.count||0)),
+    return {time:o.perRound===true?Math.max(0,Number(o.time)||0):0,count:Math.max(0,Math.floor(+o.count||0)),
       index:limit(Math.floor(+o.index||0),0,total(b)-1),fraction:limit(+o.fraction||0,0,.999),done:!!o.done};
   }
   const pref=read('prefs');
@@ -35,7 +35,7 @@ const chant = (() => {
   function library(){
     const cards=books.map((b,n)=>{
       const o=load(b),seen=o.index>0||o.time>0||o.count>0;
-      const desc=seen?(o.index?'Đọc tiếp từ '+(b.id==='phap-cu'?'kệ ':b.type==='Thần chú'?'câu ':'dòng ')+(o.index+1):fmt(o.time/1000))+' · '+o.count+' biến':meta(b);
+      const desc=seen?(o.index?'Đọc tiếp từ '+(b.id==='phap-cu'?'kệ ':b.type==='Thần chú'?'câu ':'dòng ')+(o.index+1):o.time?'Đang tụng · '+fmt(o.time/1000):'Đã tụng')+' · '+o.count+' biến':meta(b);
       return '<button data-chant="'+b.id+'" class="krCard"><i>'+[lotus,beads,pagesIcon,lotus,pagesIcon,beads][n%6]+'</i><span><strong>'+esc(b.title)+'</strong><small>'+desc+'</small></span>'+right+'</button>';
     });
     cards.splice(1,0,bow.card(),baoSam.card());
@@ -137,18 +137,24 @@ const chant = (() => {
       '<div class="krBar" id="krSpeed"><label for="krRate">Tốc độ</label>'+button('Slow',minus,'Cuộn chậm hơn')+'<input id="krRate" aria-label="Tốc độ cuộn" type="range" min="1" max="10" step="1" value="'+speed+'">'+button('Fast',plus,'Cuộn nhanh hơn')+'<output id="krLevel" for="krRate"></output></div>'+
       '<div class="krBar" id="krSteps">'+button('Prev',left+'Trước','Trang trước')+'<span id="krNum"></span>'+button('Next','Tiếp'+right,'Trang sau')+'</div>'+
       '<div class="krBar" id="krVoiceBar">'+button('Earlier',left,'Dòng trước')+button('VoiceSettings','Giọng đọc','Chọn giọng và tốc độ đọc')+button('Later',right,'Dòng sau')+'</div>'+
-      '<div class="krBottom"><div class="krClock"><span id="krClockLabel">Thời gian tụng</span><strong id="krTimer"></strong></div>'+
+      '<div class="krBottom"><div class="krClock"><span id="krClockLabel">Thời gian tụng</span><strong id="krTimer"></strong><small id="krRemaining" hidden></small></div>'+
       button('Play','', 'Bắt đầu')+button('Count','<span>Số biến</span><strong><b id="krTotal"></b>'+plus+'</strong>','Ghi nhận thêm một biến')+'</div></div></section>'+
       '<div id="krMask" hidden><div id="krSheet" role="dialog" aria-modal="true" aria-labelledby="krCaption"><div class="krSheetHead"><h3 id="krCaption"></h3>'+button('Dismiss','×','Đóng bảng')+'</div><div id="krOptions"></div></div></div>';
   }
   function drawTime(){
-    const val=fmt(verse.enabled()?verse.remaining():elapsed()/1000);
+    const val=fmt(elapsed()/1000);
+    const left=$k('Remaining'),show=verse.enabled();
+    if(left.hidden===show)left.hidden=!show;
+    if(show){
+      const rest='Còn '+fmt(verse.remaining()).replace(/^00:/,'');
+      if(left.textContent!==rest)left.textContent=rest;
+    }
     if($k("Timer").textContent!==val)$k("Timer").textContent=val;
     if($k("Total").textContent!==String(state.count))$k("Total").textContent=state.count;
   }
   function save(){
     if(!book||book?.isBow||praying())return;
-    write(book.id,{...state,time:elapsed(),reader:listening?'audio':verse.enabled()?'verse':paged?'pages':'flow'});
+    write(book.id,{...state,perRound:true,time:elapsed(),reader:listening?'audio':verse.enabled()?'verse':paged?'pages':'flow'});
   }
   function awake(flag){
     if(typeof CalendarData.chanting==="function")CalendarData.chanting(flag);
@@ -272,6 +278,7 @@ const chant = (() => {
     textEl.style.fontSize=fontSize()+"px";
     lineHeight=Math.round(fontSize()*1.57);
     textEl.style.lineHeight=lineHeight+'px';
+    drawTime(); // Size the clock before measuring the focus band.
     verse.fitView();
     const height=view.clientHeight;
     if(!height)return;
@@ -316,12 +323,17 @@ const chant = (() => {
     $k("Sheet").scrollTop=0;$k("Dismiss").focus({preventScroll:true});
   }
   function confirmCount(){
-    sheet("Ghi nhận một biến?",'<p>Khi đã tụng hết bài, chọn Hoàn thành để tăng số biến lên <b>'+(state.count+1)+'</b> và trở về đầu bài. Đồng hồ giữ tổng thời gian tụng.</p>'+button('Complete','Hoàn thành','Hoàn thành','krPrimary')+button('Cancel','Chưa xong','Chưa xong','krSecondary'));
+    stop();
+    sheet("Ghi nhận một biến?",'<p>Thời gian tụng lần này <b>'+fmt(state.time/1000)+'</b></p><p>Chọn Hoàn thành để ghi nhận biến thứ <b>'+(state.count+1)+'</b>. Bài sẽ trở về đầu và đồng hồ về 00:00:00.</p>'+button('Complete','Hoàn thành','Hoàn thành','krPrimary')+button('Cancel','Chưa xong','Chưa xong','krSecondary'));
     $k('Complete').onclick=finish;$k('Cancel').onclick=closeSheet;
   }
   function finish(){
     stop();if(!$k('Mask').hidden)closeSheet();
-    verse.reset();state.count++;state.done=false;locate(0);drawTime();playLabel();save();tell('Đã tụng '+state.count+' biến');
+    state.count++;beginNewRound();tell('Đã tụng '+state.count+' biến');
+  }
+  function beginNewRound(){
+    verse.reset();state.time=0;state.done=false;tail=0;
+    locate(0);drawTime();playLabel();save();
   }
   function choose(){
     const word=book.id==='phap-cu'?'Kệ':book.type==='Thần chú'?'Câu':'Dòng';
@@ -335,10 +347,10 @@ const chant = (() => {
     $k('Which').onkeydown=e=>{if(e.key==='Enter')$k('Jump').click()};
   }
   function settings(){
-    const intro=verse.enabled()?'Câu đang tụng nằm trong dải vàng. Chạm vào chữ để bắt đầu, tạm dừng hoặc tiếp tục. Vuốt dọc để tìm câu rồi chạm để đọc tiếp. Khi bắt đầu, máy đếm ngược 3 giây. Ở tốc độ 1×, câu 1–5 tiếng có 1,5 giây, 6–9 tiếng có 2,5 giây và từ 10 tiếng có 4 giây. Tổng thời gian đã tụng là '+fmt(elapsed()/1000)+'.':paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
-    sheet('Cài đặt tụng kinh',button('VoiceOpen',speaker+'Nghe đọc · '+describeRate(),'Giọng đọc và tốc độ','krSecondary')+'<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize" aria-live="polite">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>Cỡ chữ từ '+minFont+' đến '+maxFont+' px. '+intro+' Đọc hết bài, chọn <b>Xong 1 biến</b> hoặc dấu <b>+</b>, rồi bấm <b>Hoàn thành</b>.</p><p>Số biến, thời gian và vị trí đọc được lưu riêng cho từng bài trên thiết bị này. Xem lại số biến trong danh sách Kinh Phật. Dữ liệu này không tự đồng bộ giữa các thiết bị.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+
+    const intro=verse.enabled()?'Câu đang tụng nằm trong dải vàng. Chạm vào chữ để bắt đầu, tạm dừng hoặc tiếp tục. Vuốt dọc để tìm câu rồi chạm để đọc tiếp. Khi bắt đầu, máy đếm ngược 3 giây. Ở tốc độ 1×, câu 1–5 tiếng có 1,5 giây, 6–9 tiếng có 2,5 giây và từ 10 tiếng có 4 giây. Thời gian tụng lần này là '+fmt(elapsed()/1000)+'.':paged?'Bấm Bắt đầu để tính giờ. Vuốt ngang hoặc bấm Trước và Tiếp để lật trang.':'Bấm Bắt đầu để chạy đồng hồ và tự cuộn. Chạm vào chữ để tạm dừng. Kéo thanh tốc độ để điều chỉnh.';
+    sheet('Cài đặt tụng kinh',button('VoiceOpen',speaker+'Nghe đọc · '+describeRate(),'Giọng đọc và tốc độ','krSecondary')+'<div class="krFont"><b>Cỡ chữ</b>'+button('Down','A−','Giảm cỡ chữ')+'<span id="krSize" aria-live="polite">'+sizestr()+'</span>'+button('Up','A+','Tăng cỡ chữ')+'</div><p>Cỡ chữ từ '+minFont+' đến '+maxFont+' px. '+intro+' Đọc hết bài, chọn <b>Xong 1 biến</b> hoặc dấu <b>+</b>, rồi bấm <b>Hoàn thành</b>.</p><p>Số biến, thời gian và vị trí đọc được lưu riêng cho từng bài trên thiết bị này. Tạm dừng rồi tiếp tục sẽ giữ thời gian. Chọn “Đọc từ đầu bài” để tính giờ lại và giữ số biến đã tụng.</p><details><summary>Bản đọc và nguồn tham khảo</summary><p>'+esc(book.note)+'</p><a href="'+esc(book.url)+'" rel="noopener noreferrer">'+esc(book.ref)+' ↗</a></details>'+
       (praying()?'':button('Pray','Đọc lời phát nguyện','Đọc lời phát nguyện','krSecondary')+
-      button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Đặt lại buổi tụng','Đặt lại buổi tụng','krSecondary')));
+      button('Home','Đọc từ đầu bài','Đọc từ đầu bài','krSecondary')+button('Clear','Xóa số biến và tiến độ','Xóa số biến và tiến độ','krSecondary')));
     const adjust=n=>{
       const value=limit(fontSize()+n,minFont,maxFont);
       if(n){
@@ -351,9 +363,9 @@ const chant = (() => {
     adjust(0);$k('Down').onclick=()=>adjust(-1);$k('Up').onclick=()=>adjust(1);
     if(praying())return;
     $k('Pray').onclick=()=>{closeSheet();showPrayer();};
-    $k('Home').onclick=()=>{closeSheet();verse.reset();state.done=false;locate(0);playLabel();};
+    $k('Home').onclick=()=>{closeSheet();beginNewRound();};
     $k('Clear').onclick=()=>{
-      sheet("Đặt lại buổi tụng?",'<p>Đưa thời gian, số biến và vị trí đọc của <b>'+esc(book.title)+'</b> về ban đầu. Các bài khác được giữ nguyên.</p>'+button('Reset','Đặt lại','Đặt lại','krPrimary')+button('No','Hủy','Hủy','krSecondary'));
+      sheet("Xóa số biến và tiến độ?",'<p>Đưa thời gian, số biến và vị trí đọc của <b>'+esc(book.title)+'</b> về ban đầu. Các bài khác được giữ nguyên.</p>'+button('Reset','Đặt lại','Đặt lại','krPrimary')+button('No','Hủy','Hủy','krSecondary'));
       $k('No').onclick=closeSheet;
       $k('Reset').onclick=()=>{closeSheet();verse.reset();state={count:0,time:0,index:0,fraction:0,done:false};fit();save();};
     };
@@ -379,10 +391,10 @@ const chant = (() => {
     textEl.innerHTML=lines.map((l,i)=>'<div class="krLine'+(starts.includes(i)?' krFirst':'')+'"><em aria-hidden="true">'+(i+1)+'</em><span>'+esc(l.text)+'</span></div>').join("");
     $k('Back').onclick=back;$k('Go').onclick=choose;$k("Gear").onclick=settings;
     $k('Dismiss').onclick=closeSheet;$k('Mask').onclick=e=>{if(e.target===$k('Mask'))closeSheet()};
-    if(book.id==='duoc-su'){
-      const portrait=panel.querySelector('.krPortrait');
-      portrait.style.backgroundImage="url('./bao-sam/090.webp')";
-      portrait.setAttribute('aria-label','Đức Phật Dược Sư');
+    const subject={'duoc-su':'Đức Phật Dược Sư','dia-tang':'Địa Tạng Vương Bồ Tát','dai-bi':'Quán Thế Âm Bồ Tát Thiên Thủ Thiên Nhãn'}[book.id];
+    if(subject){
+      panel.querySelector('.krArt').dataset.portrait=book.id;
+      panel.querySelector('.krPortrait').setAttribute('aria-label',subject);
     }
     verse.init();
     if(!verse.available()){$k('Auto').onclick=()=>mode(false);$k('Page').onclick=()=>mode(true);}

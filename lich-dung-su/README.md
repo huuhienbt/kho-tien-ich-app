@@ -1,6 +1,12 @@
 # Lịch Dụng Sự
 
-Nguyễn Hiển · Phiên bản web 1.2.2 · Dữ liệu 1900–2100
+Nguyễn Hiển · Phiên bản web 1.2.3 · Dữ liệu 1900–2100
+
+## Thời gian từng lượt và tranh trong bản 1.2.3
+
+Đồng hồ tính riêng từng lượt lễ và từng biến tụng. Tạm dừng hoặc mở lại bài đang dở sẽ giữ vị trí và thời gian. Chọn **Về vị đầu tiên** hoặc **Đọc từ đầu bài** để tính lại từ 00:00:00 mà vẫn giữ số lượt và số biến. Khi nâng cấp, ứng dụng giữ số đếm và vị trí đọc, bỏ số giờ cộng dồn cũ. Trước khi xác nhận một biến, có thể xem lại thời gian của biến đó.
+
+Bài lễ 88 vị và Kinh Dược Sư dùng chung tranh Phật Dược Sư mới. Kinh Địa Tạng dùng hình Địa Tạng Vương Bồ Tát. Chú Đại Bi dùng hình Quán Thế Âm Thiên Thủ Thiên Nhãn.
 
 ## Phát hành dữ liệu mới
 
@@ -54,7 +60,7 @@ Mở [Chú Lăng Nghiêm](https://lich-dung-su-nguyenhien.pages.dev/lich#kinh-ph
 - Hình Phật chiếm 40% và phần đọc chiếm 60% màn hình. Khi xoay ngang trên điện thoại, hình nằm bên trái. Dải vàng nằm ở 40% chiều cao khung chữ.
 - Mặc định chữ 15 px. Bấm nút điều chỉnh góc trên bên phải để tăng đến 30 px. Ứng dụng tự thu nhỏ câu quá dài nếu không đủ chỗ.
 - Tốc độ từ 0,5× đến 2,5×. Ở 1×, mỗi câu có 1,5 giây cho 1–5 tiếng, 2,5 giây cho 6–9 tiếng và 4 giây từ 10 tiếng. Cả 5 hội mất khoảng 16 phút 37 giây, chưa tính đếm ngược hoặc nghỉ.
-- Góc dưới bên trái hiển thị thời gian còn lại theo tốc độ hiện tại. Mở phần cài đặt để xem tổng thời gian đã tụng. Khi hết bài, bấm **Xong 1 biến** rồi **Hoàn thành** để ghi nhận. Tiến độ lưu riêng trên từng thiết bị và trình duyệt.
+- Góc dưới bên trái hiển thị thời gian tụng của biến hiện tại và thời gian còn lại theo tốc độ đã chọn. Khi hết bài, bấm **Xong 1 biến** rồi **Hoàn thành** để ghi nhận. Tiến độ lưu riêng trên từng thiết bị và trình duyệt.
 - Bấm **Trôi theo câu** để đổi sang **Tự cuộn** hoặc **Lật trang**. Chế độ đọc bài này được ghi nhớ riêng.
 
 ## Lễ lạy trên web

@@ -34,6 +34,9 @@ def embed(src):
     img=base64.b64encode((D/'phat.webp').read_bytes()).decode()
     js=(D/'reader.js').read_text(encoding='utf-8').replace('/*BOOKS*/',json.dumps(books,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     css=(D/'reader.css').read_text(encoding='utf-8').replace('__ART__',img)
+    for tag,name in [('__DIA_TANG__','dia-tang.webp'),('__THIEN_THU__','thien-thu.webp')]:
+        assert css.count(tag)==1
+        css=css.replace(tag,base64.b64encode((D/name).read_bytes()).decode('ascii'))
     # The public site includes the traditional names and the existing shared illustration.
     names=json.loads((D/'danh-hieu.json').read_text(encoding='utf-8'))
     assert len(set(names))==len(names)==37 and all(n.endswith(" Phật") for n in names)
@@ -52,7 +55,7 @@ def embed(src):
     edit("connect-src 'none';", "connect-src 'none'; worker-src 'self'; media-src 'self' blob:;")
     css+='\n'+(D/'bows.css').read_text(encoding='utf-8')
     edit('</style>',css+'\n</style>')
-    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.2.2').replace('Phiên bản 1.1.2','Phiên bản 1.2.2')
+    src=src.replace('Phiên bản 1.1.1','Phiên bản 1.2.3').replace('Phiên bản 1.1.2','Phiên bản 1.2.3')
     edit('"Xây nhà"','"Kinh Phật"')
     pat=r"'<path d=\"M2 15L16 3l14 12[^\n]+"
     src,n=re.subn(pat,"""'<circle cx="16" cy="16" r="12.2"/><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3.4"/><circle cx="16" cy="16" r="1.1" fill="currentColor" stroke="none"/><path transform="rotate(0 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(45 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(90 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(135 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(180 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(225 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(270 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/><path transform="rotate(315 16 16)" d="M16 12.6V1.6M14.8 2.5h2.4"/>',""",src)

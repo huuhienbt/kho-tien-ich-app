@@ -32,7 +32,7 @@
       H('CamMsg').hidden=!byFace&&!warnings[phase];
       H('CamMsg').classList.toggle('warning',!!warnings[phase]);
       put('CamMsg',warnings[phase]||'Đặt máy ngang tầm mặt, ở nơi đủ sáng. Chờ “Sẵn sàng lạy”. Cúi khuất mặt ít nhất 1,2 giây, rồi ngẩng lên nhìn máy để chuyển vị.');
-      put('How',byFace?'Chỉ một người trong khung hình. Quay đi lâu có thể tính nhầm một lạy. Bấm Tạm dừng để tắt camera.':'Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng vẫn giữ tiến độ.');
+      put('How',byFace?'Chỉ một người trong khung hình. Quay đi lâu có thể tính nhầm một lạy. Bấm Tạm dừng để tắt camera.':'Lễ đủ '+count+' vị theo thứ tự sẽ ghi một lượt trên máy. Tạm dừng giữ thời gian của lượt này. Chọn “Về vị đầu tiên” để tính giờ lại.');
     }
     function stopCamera(){
       const run=activeCam;

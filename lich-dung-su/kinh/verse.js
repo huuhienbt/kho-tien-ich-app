@@ -41,7 +41,7 @@
       view.classList.toggle('krVerse',on);
       textEl.style.transition='none';
       textEl.querySelectorAll('[data-fit]').forEach(el=>{el.style.fontSize='';el.style.lineHeight='';delete el.dataset.fit;});
-      $k('ClockLabel').textContent=on?'Còn lại':'Thời gian tụng';
+      $k('ClockLabel').textContent='Thời gian tụng';
       Object.assign($k('Rate'),on?{min:'.5',max:'2.5',step:'.1'}:{min:'1',max:'10',step:'1'});
       speedUI();
       if(!on)return;
